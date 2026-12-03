@@ -2,7 +2,7 @@
  "rows": [
   {
    "line": 0,
-   "raw": "ZUCHINNI GREEN",
+   "raw": "ZUCHINNI GREEN 0.778kg NET @ $5.99/kg",
    "qty": 1,
    "price": 4.66,
    "is_food": true,
@@ -30,7 +30,7 @@
   },
   {
    "line": 1,
-   "raw": "BANANA CAVENDISH",
+   "raw": "BANANA CAVENDISH 0.442kg NET @ $2.99/kg",
    "qty": 1,
    "price": 1.32,
    "is_food": true,
@@ -79,7 +79,7 @@
   },
   {
    "line": 4,
-   "raw": "POTATOES BRUSHED",
+   "raw": "POTATOES BRUSHED 1.328kg NET @ $2.99/kg",
    "qty": 1,
    "price": 3.97,
    "is_food": true,
@@ -87,16 +87,16 @@
    "usda_id": 297,
    "usda_match": "Potatoes",
    "confidence": 1.0,
-   "place": "fridge",
+   "place": "pantry",
    "opened": false,
-   "use_by": "2026-12-10",
-   "days_left": 7,
+   "use_by": "2027-01-03",
+   "days_left": 31,
    "usda_times": {
     "pantry": "1-2 months",
     "fridge": "1-2 weeks",
     "freezer": "10-12 months"
    },
-   "tips": "The United States Potato Board notes refrigeration can cause potatoes to darken during cooking and to develop an unpleasantly sweet taste.",
+   "tips": "This is the recommended storage method for whole potatoes.",
    "note": "",
    "alternatives": [
     {
@@ -112,7 +112,7 @@
   },
   {
    "line": 5,
-   "raw": "BROCCOLI",
+   "raw": "BROCCOLI 0.808kg NET @ $5.99/kg",
    "qty": 1,
    "price": 4.84,
    "is_food": true,
@@ -160,7 +160,7 @@
   },
   {
    "line": 6,
-   "raw": "BRUSSEL SPROUTS",
+   "raw": "BRUSSEL SPROUTS 0.322kg NET @ $15.99/kg",
    "qty": 1,
    "price": 5.15,
    "is_food": true,
@@ -200,7 +200,7 @@
   },
   {
    "line": 8,
-   "raw": "GRAPES GREEN",
+   "raw": "GRAPES GREEN 1.174kg NET @ $5.99/kg",
    "qty": 1,
    "price": 7.03,
    "is_food": true,
@@ -224,7 +224,7 @@
   },
   {
    "line": 9,
-   "raw": "PEAS SNOW",
+   "raw": "PEAS SNOW 0.218kg NET @ $14.99/kg",
    "qty": 1,
    "price": 3.27,
    "is_food": true,
@@ -319,21 +319,21 @@
    "recalls": []
   }
  ],
- "summary": "**Use first (fridge):**\n- Broccoli, Brussels sprouts and snow peas: by 12/06 (USDA says 3–5 days).\n- Bananas: by 12/06. USDA's 3 days applies to ripe fruit in the fridge.\n- Grape tomatoes: by 12/08. I used USDA's cherry tomatoes entry, which gives 5 days in the fridge.\n- Zucchini, potatoes, green grapes and iceberg lettuce: by 12/10.\n\n**Possible recall:** The broccoli line matched three FDA recalls (Class I, Salmonella or E. coli). They cover broccoli sprouting seeds and sprout mixes, not fresh broccoli, so it's probably not your product. Compare the brand and lot on the package to be sure.\n\n**Not in USDA data:** Lines 2, 3 and 7 were unreadable, so I couldn't look them up.\n\nReview the plan and click Approve to get calendar reminders.",
+ "summary": "**Use first (3 days, by 12/6):** broccoli, Brussels sprouts, snow peas and bananas. Next are grape tomatoes (12/8, fridge). Zucchini, grapes and iceberg lettuce are good until 12/10. Potatoes keep in the pantry until 1/3/2027.\n\n**Possible recall match:** The broccoli matched three FDA recalls. They are for sprouting and seed products (Todd's Seeds, Eden Brothers, Heirloom Homegrown), which are probably not fresh broccoli. Compare the brand and lot on your package to be sure.\n\n**Not checked:** Lines 2, 3 and 7 were unreadable, so I didn't look them up. Everything else was found in USDA data.\n\nThe tomatoes first matched a pantry entry with no date. I switched them to USDA's cherry tomatoes entry, which gives the fridge date above.\n\nClick Approve in the app if you want calendar reminders.",
  "stopped": null,
  "bought": "2026-12-03",
  "store": null,
- "printed_date": "2016-01-06",
+ "printed_date": null,
  "problems": [
   "3 line(s) could not be read clearly; check them in the table."
  ],
  "steps": 3,
  "usage": {
-  "input_tokens": 12405,
-  "output_tokens": 2154
+  "input_tokens": 12347,
+  "output_tokens": 2179
  },
  "cost_usd": null,
- "seconds": 25.23,
+ "seconds": 24.54,
  "log": [
   {
    "tool": "lookup_storage",
@@ -430,16 +430,16 @@
       "usda_id": 297,
       "usda_match": "Potatoes",
       "confidence": 1.0,
-      "place": "fridge",
+      "place": "pantry",
       "opened": false,
-      "use_by": "2026-12-10",
-      "days_left": 7,
+      "use_by": "2027-01-03",
+      "days_left": 31,
       "usda_times": {
        "pantry": "1-2 months",
        "fridge": "1-2 weeks",
        "freezer": "10-12 months"
       },
-      "tips": "The United States Potato Board notes refrigeration can cause potatoes to darken during cooking and to develop an unpleasantly sweet taste.",
+      "tips": "This is the recommended storage method for whole potatoes.",
       "note": "",
       "alternatives": [
        {
@@ -701,7 +701,7 @@
     },
     "errors": []
    },
-   "seconds": 3.95
+   "seconds": 4.07
   }
  ],
  "recorded_on": "2026-12-03"
