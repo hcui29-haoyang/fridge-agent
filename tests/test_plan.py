@@ -1,0 +1,88 @@
+"""The results table and reminders (C3, C4), recomputed in code. Offline and free."""
+
+from datetime import date
+from types import SimpleNamespace
+
+import pandas as pd
+
+from agent import run, tools
+from web import plan
+
+TODAY = date(2026, 12, 3)
+
+
+def planned(*names):
+    lines = [{"raw": name.upper(), "name_guess": name, "brand": None, "qty": 1, "price": 1.0,
+              "is_food": name != "paper towels", "readable": True} for name in names]
+    ctx = tools.Context(bought=TODAY, today=TODAY, lines=lines)
+    tools.lookup_storage(ctx, {"items": [{"line": n} for n in range(len(lines))]})
+    result = SimpleNamespace(rows=run.build_rows(ctx))
+    return result, plan.recompute_all(plan.rows_from_result(result), TODAY, TODAY)
+
+
+def edit(rows, number, **changes):
+    records = [dict(row) for row in plan.table(rows)]
+    records[number].update(changes)
+    return plan.apply_edits(rows, records, TODAY, TODAY)
+
+
+def test_only_food_lines_become_rows():
+    result, rows = planned("boneless chicken breast", "paper towels", "whole milk")
+    assert [row["item"] for row in rows] == ["boneless chicken breast", "whole milk"]
+    assert plan.skipped_lines(result) == [{"raw": "PAPER TOWELS", "note": "not food"}]
+
+
+def test_moving_chicken_to_the_freezer_moves_its_date_months_out():
+    _, rows = planned("boneless chicken breast")
+    assert rows[0]["use_by"] == "2026-12-04"
+    assert edit(rows, 0, place="freezer")[0]["use_by"] == "2027-09-03"
+
+
+def test_package_date_foods_ask_for_the_printed_date():
+    _, rows = planned("whole milk")
+    assert rows[0]["use_by"] is None and not rows[0]["remind"]
+    assert rows[0]["note"].endswith("No reminder: no date entered.")
+    dated = edit(rows, 0, package_date=date(2026, 12, 12))[0]
+    assert dated["use_by"] == "2026-12-12" and dated["remind"] and dated["note"] == ""
+
+
+def test_opening_carton_juice_uses_the_after_opening_time():
+    _, rows = planned("orange juice")
+    opened = edit(rows, 0, opened=True)[0]
+    assert opened["use_by"] == "2026-12-10"                          # 7-10 days once opened
+    assert edit(rows, 0, opened=True, package_date=date(2026, 12, 8))[0]["use_by"] == "2026-12-08"
+
+
+def test_fixing_a_name_finds_the_new_usda_entry():
+    _, rows = planned("whole milk")
+    fixed = edit(rows, 0, item="cheddar cheese")[0]
+    assert fixed["usda_match"] == "Cheese, hard such as cheddar, swiss, block parmesan"
+    assert fixed["place"] == "fridge" and fixed["use_by"]
+
+
+def test_changing_the_purchase_date_shifts_every_date():
+    _, rows = planned("boneless chicken breast")
+    assert plan.recompute_all(rows, date(2026, 12, 1), TODAY)[0]["use_by"] == "2026-12-02"
+
+
+def test_blank_cells_from_the_table_are_handled():
+    _, rows = planned("boneless chicken breast")
+    records = plan.table(rows)
+    records[0].update(package_date=pd.NaT, opened=float("nan"), item=float("nan"))
+    assert plan.apply_edits(rows, records, TODAY, TODAY) == rows
+
+
+def test_reminders_follow_the_remind_ticks():
+    _, rows = planned("boneless chicken breast", "ground beef", "whole milk")
+    assert [r["names"] for r in plan.reminders(rows, TODAY)] == [["boneless chicken breast",
+                                                                  "ground beef"]]
+    assert plan.reminders(edit(rows, 0, remind=False), TODAY)[0]["names"] == ["ground beef"]
+    assert plan.table(rows)[0]["use_by"] == "Fri Dec 4"
+
+
+def test_pantry_items_can_be_opened_or_frozen_later():
+    item = {"usda_id": 117, "place": "fridge", "bought": "2026-12-03", "opened": False}
+    assert plan.pantry_change(item, TODAY, place="freezer")["use_by"] == "2027-09-03"
+    opened = plan.pantry_change({**item, "usda_id": 455}, date(2026, 12, 5), opened=True)
+    assert opened == {"place": "fridge", "opened": True, "opened_on": "2026-12-05",
+                      "use_by": "2026-12-12"}

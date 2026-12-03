@@ -1,0 +1,5 @@
+receipt,purchase_date,line,line_text,food,usda_id,place,notes
+example.jpg,2026-12-01,1,ORG BNLS CHKN BRST,yes,117,fridge,EXAMPLE ROW - delete before saving as heldout/labels.csv
+example.jpg,2026-12-01,2,PAPER TOWELS,no,,,EXAMPLE ROW - non-food: leave usda_id and place empty
+example.jpg,2026-12-01,3,WHL MILK,yes,27,fridge,EXAMPLE ROW - dated by the package
+example.jpg,2026-12-01,4,SEA MOSS GEL,yes,none,,EXAMPLE ROW - a food USDA does not list

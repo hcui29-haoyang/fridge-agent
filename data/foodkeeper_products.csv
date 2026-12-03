@@ -1,0 +1,662 @@
+﻿usda_id,food,category,default_place,pantry,fridge,freezer,pantry_after_opening,fridge_after_opening
+533,"""Genuine"" Maple syrup, unopened, glass",Shelf Stable Foods,fridge,4 years,indefinitely,,,
+534,"""Genuine"" Maple syrup, unopened, plastic",Shelf Stable Foods,fridge,2 years,18-24 months,,,
+670,"Aioli, homemade","Condiments, Sauces & Canned Goods",fridge,,3-4 days,,,
+466,Almond butter,Shelf Stable Foods,pantry,1 year,,,,
+527,Almond extract,Baked Goods / Baking and Cooking,pantry,2 years,,,12 months,
+427,Almond milk,Dairy Products & Eggs,fridge,,until the package date,,,7-10 days
+521,Almond oil,Shelf Stable Foods,fridge,1 year,2 years,,,
+438,"Almonds, no shell",Shelf Stable Foods,fridge,4 months,8 months,10 months,,
+437,"Almonds, shell",Shelf Stable Foods,fridge,6 months,16 months,20 months,,
+576,"Amaranth, flour, meal",Baked Goods / Baking and Cooking,pantry,2 months,,4 months,,
+575,"Amaranth, whole grain","Grains, Beans & Pasta",pantry,4 months,,8 months,,
+673,"Anchovies, canned","Condiments, Sauces & Canned Goods",pantry,5 years,,2 months,,3-4 days
+557,Apple cider vinegar,"Condiments, Sauces & Canned Goods",pantry,indefinitely,,,,
+662,"Apple cider, fresh",Beverages,fridge,2-3 days,2-3 weeks,indefinitely,,
+537,"Apple juice, fresh squeezed",Beverages,fridge,,6 days,12 months,,
+248,Apples,Produce / Fresh Fruits,fridge,3 weeks,4-6 weeks,8 months,,
+370,"Applesauce, commercial",Shelf Stable Foods,pantry,12-18 months,,,not recommended,7-10 days
+562,"Applesauce, homemade",Produce / Fresh Fruits,fridge,,3 weeks,8-12 months,,
+249,Apricots,Produce / Fresh Fruits,fridge,until ripe,2-5 days,not recommended,,
+270,"Artichokes, whole",Produce / Fresh Vegetables,fridge,1-2 days,1-2 weeks,not recommended,,
+678,Arugula,Produce / Fresh Vegetables,fridge,,3-7 days,,,
+271,Asparagus,Produce / Fresh Vegetables,fridge,,3-4 days,5 months,,
+668,Avocado Oil,Shelf Stable Foods,pantry,2 years,,,6 months,
+250,Avocados,Produce / Fresh Fruits,fridge,until ripe,3-4 days,not recommended,,
+491,Baby carrots,Produce / Fresh Vegetables,fridge,4 days,4 weeks,3 months,,
+79,Bacon,Meat / Smoked or Processed,fridge,,1 week,1 month,,1 week
+371,"Bacon bits, imitation",Shelf Stable Foods,pantry,1 year,,,,until the package date
+525,Bacon grease,"Condiments, Sauces & Canned Goods",fridge,,6 months,12 months,,
+107,"Bacon, fully cooked",Meat / Shelf Stable Foods,pantry,6 months,,,,5-14 days
+683,"Bacon, uncured",Meat / Smoked or Processed,fridge,,4-7 days,3-4 weeks,,
+450,"Bagel, commercially frozen",Baked Goods / Bakery,freezer,,,3 months,,
+449,"Bagel, fresh baked",Baked Goods / Bakery,pantry,1-2 days,,3 months,,
+415,"Bagged greens, leaf, spinach, lettuce, etc.",Produce / Fresh Vegetables,fridge,,3-5 days,not recommended,,2 days
+212,Baking powder,Baked Goods / Baking and Cooking,pantry,6-18 months,,,3-6 months,
+213,Baking soda,Baked Goods / Baking and Cooking,pantry,2-3 years,,,6 months,
+669,Balsamic vinegar,"Condiments, Sauces & Canned Goods",pantry,3-5 years,,,,18 months
+272,Bamboo shoots,Produce / Fresh Vegetables,fridge,,2 weeks,,,5 days
+251,Bananas,Produce / Fresh Fruits,fridge,until ripe,3 days,2-3 months,,
+340,"Barbecue sauce, bottled","Condiments, Sauces & Canned Goods",pantry,1 year,,,,4 months
+648,"Barbecue Sauce, homemade, canned","Condiments, Sauces & Canned Goods",pantry,9-12 months,,,,
+578,"Barley, flour, meal",Baked Goods / Baking and Cooking,pantry,3 months,,6 months,,
+577,"Barley, whole grain","Grains, Beans & Pasta",pantry,6 months,,12 months,,
+672,"Base, beef, vegetable",Shelf Stable Foods,pantry,until the package date,,,,
+508,"Basil, dried",Produce / Fresh Vegetables,pantry,12 months,,,,
+509,"Basil, fresh",Produce / Fresh Vegetables,fridge,5 days,10 days,,,
+549,Bean sprouts,Produce / Fresh Vegetables,fridge,,5-10 days,,,
+273,"Beans and peas, green, fava, lima, soybean, wax, snow, sugar snap",Produce / Fresh Vegetables,fridge,,3-5 days,8 months,,
+333,"Beans, dried","Grains, Beans & Pasta",pantry,1-2 years,,,1 year,
+485,"Beef broth/stock/consommé, commercially produced","Condiments, Sauces & Canned Goods",fridge,until the package date,7 days,2-3 months,,3-4 days
+39,"Beef, chuck roast, brisket",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+43,"Beef, ground",Meat / Fresh,fridge,,1-2 days,3-4 months,,
+34,"Beef, rib roast, bone-in",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+35,"Beef, rib roast; boneless, rolled",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+36,"Beef, round or rump roast",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+42,"Beef, short ribs",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+40,"Beef, steaks",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+41,"Beef, stew, cubes",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+38,"Beef, tenderloin, half",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+37,"Beef, tenderloin, whole",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+274,Beets,Produce / Fresh Vegetables,fridge,1 day,1-2 weeks,6-8 months,,
+633,"Beets, pickled",Shelf Stable Foods,pantry,1 year,,,,1-2 months
+253,"Berries, blackberries, boysenberries, currant",Produce / Fresh Fruits,fridge,,3-6 days,12 months,,
+252,"Berries, cherries, goose berries, lychee",Produce / Fresh Fruits,fridge,,7 days,12 months,,
+214,Biscuit or pancake mix,Baked Goods / Baking and Cooking,pantry,9 months,,,,
+552,"Biscuits, refrigerated",Baked Goods / Refrigerated Dough,fridge,,until the package date,not recommended,,
+622,"Bison, ground",Meat / Fresh,fridge,,1-2 days,3-4 months,,
+621,"Bison, whole",Meat / Fresh,fridge,,3-5 days,6-9 months,,
+433,Black bean sauce,"Condiments, Sauces & Canned Goods",pantry,18-24 months,,,,3-6 months
+470,"Black pepper, cracked, dried, commercially bottled or purchased in bulk",Shelf Stable Foods,pantry,2-3 years,,,,
+469,"Black pepper, ground, dried, commercially bottled or purchased in bulk",Shelf Stable Foods,pantry,2 years,,,,
+254,Blueberries,Produce / Fresh Fruits,fridge,,1-2 weeks,8-12 months,,
+275,Bok choy,Produce / Fresh Vegetables,fridge,,2-3 days,10-12 months,,
+638,"Bratwurst, fresh",Meat / Fresh,fridge,,2-3 days,2-3 months,,
+639,"Bratwurst, smoked and processed",Meat / Smoked or Processed,fridge,,5-7 days,2-3 months,,
+574,"Bread, homemade",Baked Goods / Bakery,fridge,3-5 days,2-3 months,,,
+643,"Breadcrumbs, commercial",Shelf Stable Foods,pantry,6 months,,,,
+276,Broccoli and broccoli raab (rapini),Produce / Fresh Vegetables,fridge,,3-5 days,10-12 months,,
+484,"Broth, homemade","Condiments, Sauces & Canned Goods",fridge,,3-4 days,2-3 months,,
+277,Brussels sprouts,Produce / Fresh Vegetables,fridge,,3-5 days,10-12 months,,
+580,"Buckwheat, flour, meal",Baked Goods / Baking and Cooking,pantry,1 month,,2 months,,
+579,"Buckwheat, whole grain","Grains, Beans & Pasta",pantry,2 months,,4 months,,
+637,Bulgur,"Grains, Beans & Pasta",pantry,6-12 months,,,,
+1,Butter,Dairy Products & Eggs,fridge,,1-2 months,6-9 months,,
+531,Butter flavor,Baked Goods / Baking and Cooking,pantry,2 years,,,12 months,
+2,Buttermilk,Dairy Products & Eggs,fridge,,1-2 weeks,3 months,,
+278,Cabbage,Produce / Fresh Vegetables,fridge,,1-2 weeks,10-12 months,,
+471,"Cajun seasoning blend, ground, dried, commercially bottled or purchased in bulk",Shelf Stable Foods,pantry,1-2 years,,,,
+215,"Cake, brownie, bread mixes",Baked Goods / Baking and Cooking,pantry,12-18 months,,,,
+519,"Canadian bacon, sliced",Deli & Prepared Foods,fridge,,10 days,12 months,,
+518,"Canadian bacon, whole",Deli & Prepared Foods,fridge,,2 weeks,2 months,,
+142,Canned chicken,Poultry / Shelf Stable Foods,pantry,5 years,,,,3-4 days
+373,"Canned goods, high acid (such as juices, fruit, pickles, sauerkraut, tomato soup, and foods in vinegar-based sauce)",Shelf Stable Foods,pantry,12-18 months,,,not recommended,5-7 days
+372,"Canned goods, low acid (such as meat, poultry, fish, gravy, stew, soups, beans, carrots, corn, pasta, peas, potatoes, spinach)",Shelf Stable Foods,pantry,2-5 years,,,not recommended,3-4 days
+520,Canola oil,Shelf Stable Foods,pantry,1 year,,,,
+496,Cantaloupe,Produce / Fresh Fruits,fridge,2-4 days,5-15 days,12 months,,
+614,"Capers, in jar",Shelf Stable Foods,pantry,until the package date,,,,
+128,"Capon, whole",Poultry / Fresh,fridge,,1-2 days,12 months,,
+538,"Carrot juice, fresh squeezed",Beverages,fridge,,6 days,12 months,,
+279,"Carrots, parsnips",Produce / Fresh Vegetables,fridge,,2-3 weeks,10-12 months,,
+467,Cashew butter,Shelf Stable Foods,pantry,3 months,,,,
+439,"Cashews, no shell",Shelf Stable Foods,fridge,2-4 weeks,6 months,12 months,,
+194,Casseroles,Deli & Prepared Foods,fridge,,3-4 days,,,
+280,Cauliflower,Produce / Fresh Vegetables,fridge,,3-5 days,10-12 months,,
+147,"Caviar, fresh, in jar",Seafood / Fresh,fridge,,1-4 weeks,not recommended,,2 days
+281,Celery,Produce / Fresh Vegetables,fridge,,1-2 weeks,10-12 months,,
+661,Celery root,Produce / Fresh Vegetables,fridge,,1 week,,,
+658,Cereal or granola bars,Shelf Stable Foods,pantry,6-12 months,,,,
+375,"Cereal, cook before eating (oatmeal, etc.)",Shelf Stable Foods,pantry,12 months,,,6-12 months,
+367,"Cereal, dry mixes",Baby Food,pantry,,,,1 month,
+374,"Cereal, ready-to-eat",Shelf Stable Foods,pantry,6-12 months,,,2-3 months,
+628,"Cheese Curds, fresh, unaged",Dairy Products & Eggs,fridge,,2 weeks,4 months,,
+3,"Cheese, hard such as cheddar, swiss, block parmesan",Dairy Products & Eggs,fridge,,6 months,6 months,,3-4 weeks
+4,"Cheese, parmesan; shredded or grated",Dairy Products & Eggs,fridge,,12 months,not recommended,,
+6,"Cheese, processed slices",Dairy Products & Eggs,fridge,,3-4 weeks,not recommended,,
+5,"Cheese, shredded; cheddar, mozzarella, etc.",Dairy Products & Eggs,fridge,,1 month,3-4 months,,
+7,"Cheese, soft such as brie, bel paese, goat",Dairy Products & Eggs,fridge,,1-2 weeks,6 months,,
+198,Cheesecake,Baked Goods / Bakery,fridge,,,3-6 months,,5-7 days
+255,Cherimoya,Produce / Fresh Fruits,fridge,until ripe,4 days,10-12 months,,
+483,Cherries,Produce / Fresh Fruits,fridge,,2-3 days,8-12 months,,
+600,Cherry tomatoes,Produce / Fresh Vegetables,fridge,10 days,5 days,,,
+573,Chia seeds,Shelf Stable Foods,pantry,18 months,,,,
+486,"Chicken broth/stock/consommé, commercially produced","Condiments, Sauces & Canned Goods",fridge,until the package date,7 days,2-3 months,,3-4 days
+134,"Chicken nuggets, patties",Poultry / Cooked or Processed,freezer,,,1-3 months,,
+116,"Chicken parts, breast halves, bone-in",Poultry / Fresh,fridge,,1-2 days,9 months,,
+117,"Chicken parts, breast halves, boneless",Poultry / Fresh,fridge,,1-2 days,9 months,,
+118,"Chicken parts, legs or thighs",Poultry / Fresh,fridge,,1-2 days,9 months,,
+418,Chicken salad,Deli & Prepared Foods,fridge,,3-4 days,not recommended,,
+517,"Chicken, pre-packaged, luncheon/deli meat",Deli & Prepared Foods,fridge,,2 weeks,1-2 months,,3-5 days
+113,"Chicken, whole",Poultry / Fresh,fridge,,1-2 days,12 months,,
+206,"Chiffon pies, chocolate, lemon",Baked Goods / Bakery,fridge,,,not recommended,,1-2 days
+232,Chili powder,Baked Goods / Baking and Cooking,pantry,2 years,,,2 years,
+512,Chives,Produce / Fresh Vegetables,fridge,1-2 weeks,2-3 weeks,,,
+615,Chocolate hazlenut spread,Shelf Stable Foods,pantry,until the package date,,,,
+376,Chocolate syrup,Shelf Stable Foods,pantry,2 years,,,not recommended,6 months
+216,"Chocolate, unsweetened and semi-sweet, solid",Baked Goods / Baking and Cooking,pantry,1-2 years,,,1 year,
+630,"Chorizo, fresh",Meat / Fresh,fridge,,1-2 days,1-2 months,,
+632,"Chorizo, smoked and processed, cooked",Meat / Smoked or Processed,pantry,1 year,,6 months,,1 month
+631,"Chorizo, smoked and processed, uncooked",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+341,Chutney,"Condiments, Sauces & Canned Goods",pantry,1 year,,,,1-2 months
+506,Cilantro,Produce / Fresh Vegetables,fridge,1-2 weeks,2-3 weeks,,,
+528,Cinnamon extract,Baked Goods / Baking and Cooking,pantry,2 years,,,12 months,
+635,"Cinnamon rolls, baked",Baked Goods / Baking and Cooking,pantry,1-3 days,,3 months,,
+634,"Cinnamon rolls, unbaked, tube",Baked Goods / Refrigerated Dough,fridge,,until the package date,,,
+472,"Cinnamon, ground, dried, commercially bottled or purchased in bulk",Shelf Stable Foods,pantry,3-4 years,,,,
+256,"Citrus fruit, lemon, lime, orange, grapefruit, tangerines, clementines",Produce / Fresh Fruits,fridge,10 days,10-21 days,not recommended,,
+217,Cocoa and cocoa mixes,Baked Goods / Baking and Cooking,pantry,indefinitely,,,1 year,
+601,"Coconut cream, canned",Shelf Stable Foods,pantry,2-5 years,,3 months,,4 days
+532,Coconut flavor,Baked Goods / Baking and Cooking,pantry,2 years,,,12 months,
+654,Coconut flour,Baked Goods / Baking and Cooking,fridge,,9-12 months,9-12 months,,
+429,Coconut milk,Dairy Products & Eggs,fridge,,until the package date,,,7-10 days
+602,"Coconut milk, canned",Shelf Stable Foods,pantry,2-5 years,,3 months,,4 days
+454,Coconut oil,Shelf Stable Foods,pantry,3 years,,,,
+660,Coconut water,Beverages,pantry,12 months,,,,1-2 days
+257,"Coconut, shredded",Produce / Fresh Fruits,pantry,1 year,,1 year,,8 months
+258,"Coconuts, fresh",Produce / Fresh Fruits,fridge,1 week,2-3 weeks,not recommended,,
+8,"Coffee creamer, liquid refrigerated",Dairy Products & Eggs,fridge,,3 weeks,,,
+430,"Coffee creamer, powdered",Dairy Products & Eggs,pantry,2 years,,,2-3 months,
+541,"Coffee, commercial ground, non-vacuum",Beverages,pantry,2 years,,6-12 months,2 weeks,1 month
+401,"Coffee, home ground, non-vacuum",Beverages,pantry,3-5 months,,1-2 years,3-5 weeks,
+402,"Coffee, instant",Beverages,pantry,1 year,,,2-3 months,
+400,"Coffee, whole beans",Beverages,pantry,3-5 months,,,3-5 months,3-4 months
+603,"Coleslaw, homemade, prepared",Deli & Prepared Foods,fridge,,3-5 days,,,
+176,"Commercial brand vacuum-packed dinners, with USDA seal",Deli & Prepared Foods,fridge,,2 weeks,not recommended,,
+195,"Commercial bread products, including pan breads, flat breads, rolls, and buns",Baked Goods / Bakery,pantry,14-18 days,,3-5 months,,2-3 weeks
+197,Commercial cakes and muffins,Baked Goods / Bakery,pantry,3-7 days,,6 months,,7-10 days
+148,"Cooked fish, all",Seafood / Fresh,fridge,,3-4 days,1-2 months,,
+177,Cooked pasta,Deli & Prepared Foods,fridge,,3-5 days,1-2 months,,
+135,Cooked poultry dishes,Poultry / Cooked or Processed,fridge,,3-4 days,4-6 months,,
+178,Cooked rice,Deli & Prepared Foods,fridge,,4-6 days,6 months,,
+162,"Cooked shellfish, all",Seafood / Shellfish,fridge,,3-4 days,1-3 months,,
+247,Cookie dough,Baked Goods / Refrigerated Dough,fridge,,until the package date,2 months,,
+200,"Cookies, crispy",Baked Goods / Bakery,pantry,4-6 months,,8-12 months,,
+199,"Cookies, soft",Baked Goods / Bakery,pantry,2-3 months,,8-12 months,,
+636,Cooking wine,"Condiments, Sauces & Canned Goods",fridge,until the package date,until the package date,,,
+282,Corn on the cob,Produce / Fresh Vegetables,fridge,,1-2 days,8 months,,
+650,Corn syrup,Shelf Stable Foods,pantry,3 years,,,,
+81,"Corned beef, in pouch with pickling juices",Meat / Smoked or Processed,fridge,,5-7 days,1 month,,
+129,"Cornish Hens, whole",Poultry / Fresh,fridge,,1-2 days,12 months,,
+218,"Cornmeal, regular, degerminated",Baked Goods / Baking and Cooking,pantry,6-12 months,,,2 years,1 year
+219,"Cornmeal, stone ground or blue",Baked Goods / Baking and Cooking,pantry,1 month,,,not recommended,2-4 months
+220,Cornstarch,Baked Goods / Baking and Cooking,pantry,18-24 months,,,18 months,
+9,Cottage cheese,Dairy Products & Eggs,fridge,,2 weeks,not recommended,,1 week
+156,"Crab legs, king, dungeness, snow",Seafood / Shellfish,fridge,,2-4 days,9-12 months,,
+154,"Crab meat, fresh",Seafood / Shellfish,fridge,,1-3 days,2-4 months,,
+155,"Crab meat, pasteurized",Seafood / Shellfish,fridge,,10-12 months,4-10 months,,3-5 days
+377,Crackers,Shelf Stable Foods,pantry,8 months,,3-4 months,1 month,3-4 months
+259,Cranberries,Produce / Fresh Fruits,fridge,,2 months,12 months,,
+565,"Cranberry sauce, canned","Condiments, Sauces & Canned Goods",pantry,2 years,,,,1-2 weeks
+566,"Cranberry sauce, homemade","Condiments, Sauces & Canned Goods",fridge,,7-10 days,,,
+10,Cream cheese,Dairy Products & Eggs,fridge,,2 weeks,not recommended,,
+540,"Cream liquors, unopened",Beverages,pantry,6-8 months,,,,
+205,"Cream pies, banana cream, coconut cream, butterscotch",Baked Goods / Bakery,fridge,,,not recommended,,3-4 days
+342,"Cream sauces, milk solids","Condiments, Sauces & Canned Goods",pantry,6-12 months,,,,
+13,"Cream, half and half",Dairy Products & Eggs,fridge,,3-4 days,4 months,,
+14,"Cream, heavy",Dairy Products & Eggs,fridge,,10 days,3-4 months,,
+15,"Cream, light",Dairy Products & Eggs,fridge,,1 week,3-4 months,,
+12,"Cream, whipped, sweetened",Dairy Products & Eggs,fridge,,1 day,1-2 months,,
+11,"Cream, whipping, ultrapasteurized",Dairy Products & Eggs,fridge,,1 month,not recommended,,1 week
+682,Croutons,Shelf Stable Foods,fridge,5-6 months,5-6 months,11-12 months,,
+283,Cucumbers,Produce / Fresh Vegetables,fridge,,4-6 days,not recommended,,
+473,"Cumin, ground, dried, commercially bottled or purchased in bulk, opened or unopened",Shelf Stable Foods,pantry,3-4 years,,,,
+201,Dairy filled eclairs,Baked Goods / Bakery,fridge,,,3 months,,2-3 days
+260,Dates,Produce / Fresh Fruits,fridge,2 months,12 months,1-2 years,,
+403,Diet powder mixes and drink mixes,Beverages,pantry,18-24 months,,,1-3 months,
+366,Dinners,Baby Food,fridge,,,,,2 days
+16,"Dips, sour cream based",Dairy Products & Eggs,fridge,,2 weeks,not recommended,,
+309,"Dough, commercial (bread or cookie)",Food Purchased Frozen,fridge,,3-4 days,12 months,,
+202,Doughnuts,Baked Goods / Bakery,pantry,1-2 days,,not recommended,,2 days
+336,Dry egg noodles,"Grains, Beans & Pasta",pantry,2 years,,,1-2 months,
+343,Dry gravy mixes,"Condiments, Sauces & Canned Goods",fridge,2 years,1-2 days,,,
+464,"Dry stuffing mix, commercially packaged",Shelf Stable Foods,pantry,9-12 months,,,,
+524,Duck fat,"Condiments, Sauces & Canned Goods",fridge,,30 days,,,
+123,"Duckling, domestic or wild, whole",Poultry / Fresh,fridge,,1-2 days,6 months,,
+640,"Edamame, fresh",Produce / Fresh Vegetables,fridge,,4-5 days,,,
+641,"Edamame, frozen",Food Purchased Frozen,freezer,,,2 years,,
+642,"Edamame, salted, dry roasted, out of pod",Shelf Stable Foods,fridge,12 months,6 months,,,
+24,Egg dishes,Dairy Products & Eggs,fridge,,3-4 days,2-3 months,,
+190,Egg salad,Deli & Prepared Foods,fridge,,3-4 days,not recommended,,
+310,Egg substitutes,Food Purchased Frozen,fridge,,3-4 days,12 months,,
+17,"Egg substitutes, liquid",Dairy Products & Eggs,fridge,,7 days,not recommended,,3 days
+20,"Eggnog, commercial",Dairy Products & Eggs,fridge,,3-5 days,6 months,,
+284,Eggplant,Produce / Fresh Vegetables,fridge,1 day,4-7 days,6-8 months,,
+23,"Eggs, hard boiled cooked",Dairy Products & Eggs,fridge,,1 week,not recommended,,
+21,"Eggs, in shell",Dairy Products & Eggs,fridge,,3-5 weeks,not recommended,,
+22,"Eggs, raw whites, yolks",Dairy Products & Eggs,fridge,,2-4 days,12 months,,
+582,"Farro, flour, meal",Baked Goods / Baking and Cooking,pantry,3 months,,6 months,,
+581,"Farro, whole grain","Grains, Beans & Pasta",pantry,6 months,,12 months,,
+146,"Fatty fish, bluefish, catfish, mackerel, mullet, salmon, tuna, etc.",Seafood / Fresh,fridge,,1-2 days,2-3 months,,
+311,"Fish, breaded",Food Purchased Frozen,freezer,,not recommended,18 months,,
+166,"Fish, cold smoked, air pack",Seafood / Smoked,fridge,,14-30 days,9-12 months,,
+167,"Fish, cold smoked, vacuum pack",Seafood / Smoked,fridge,,21-30 days,9-12 months,,
+164,"Fish, hot smoked, air pack",Seafood / Smoked,fridge,,14-45 days,9-12 months,,
+165,"Fish, hot smoked, vacuum pack",Seafood / Smoked,fridge,,14-45 days,6-12 months,,
+312,"Fish, raw but headed and gutted",Food Purchased Frozen,fridge,,3-4 days,6 months,,
+234,Flavored or herb mixes,Baked Goods / Baking and Cooking,pantry,6 months,,,,
+504,"Flaxseed, ground",Shelf Stable Foods,fridge,,12 months,12 months,,
+503,"Flaxseed, whole seed",Shelf Stable Foods,pantry,2 years,,,,
+222,"Flour, white",Baked Goods / Baking and Cooking,pantry,6-12 months,,,6-8 months,1 year
+223,"Flour, whole wheat",Baked Goods / Baking and Cooking,pantry,3-6 months,,,,6-8 months
+368,"Formula, prepared",Baby Food,fridge,,,,1 hour,1 day
+160,"Fresh clams, mussels, oysters",Seafood / Shellfish,fridge,,5-10 days,not recommended,,
+159,"Fresh lobster tails, cooked",Seafood / Shellfish,fridge,,2-3 days,2-4 weeks,,
+332,Fresh pasta,"Grains, Beans & Pasta",fridge,,1-2 days,2 months,,
+161,"Fresh whole lobster, frozen",Seafood / Shellfish,fridge,,1-2 days,2-4 weeks,,
+158,"Fresh whole lobster, live",Seafood / Shellfish,fridge,,1 day,not recommended,,
+136,Fried chicken,Poultry / Cooked or Processed,fridge,,3-4 days,4 months,,
+224,Frosting or icing,Baked Goods / Baking and Cooking,pantry,10-12 months,,,,2-3 weeks
+330,"Frozen entrees, prepared meals",Food Purchased Frozen,freezer,,not recommended,12 months,,
+313,"Frozen potato products, fries, hashbrowns, tater tots",Food Purchased Frozen,freezer,,not recommended,12 months,,
+314,Frozen pretzels,Food Purchased Frozen,fridge,,3-4 days,9 months,,
+364,Fruit,Baby Food,fridge,,,,,3 days
+203,Fruit cake,Baked Goods / Bakery,pantry,6 months,,12 months,,12 months
+432,"Fruit cocktail, canned",Shelf Stable Foods,pantry,18 months,,,,
+404,"Fruit Juice in cartons, fruit drinks, punch",Beverages,pantry,3 weeks,,,7-12 days,8-12 days
+207,"Fruit pies, apple, peach, blueberry, apricot, cherry, blackberry",Baked Goods / Bakery,pantry,1-2 days,,8 months,,1 week
+179,"Fruit, cut",Deli & Prepared Foods,fridge,,until the package date,not recommended,,4 days
+379,"Fruits, dried, raisins, apricots, mangoes, cranberries, etc.",Shelf Stable Foods,pantry,6 months,,,1 month,6 months
+315,"Fruits, such as berries, melons",Food Purchased Frozen,freezer,,,10-18 months,,
+526,"Frying oil, re-used","Condiments, Sauces & Canned Goods",fridge,,1 month,6-9 months,,
+598,Garam masala,Baked Goods / Baking and Cooking,pantry,1 year,,,,
+285,Garlic,Produce / Fresh Vegetables,fridge,1 month,3-14 days,1 month,,
+474,"Garlic powder, dried, commercially bottled or purchased in bulk",Shelf Stable Foods,pantry,3-4 years,,,,
+235,"Garlic, chopped, commercial jars",Baked Goods / Baking and Cooking,pantry,8-12 months,,,,
+225,"Gelatin, flavored",Baked Goods / Baking and Cooking,pantry,10-12 months,,,3-4 months,
+226,"Gelatin, unflavored",Baked Goods / Baking and Cooking,pantry,3 years,,,not recommended,
+649,Ghee,Dairy Products & Eggs,fridge,6-8 months,1-2 years,,,
+130,Giblets,Poultry / Fresh,fridge,,1-2 days,3-4 months,,
+286,Ginger root,Produce / Fresh Vegetables,fridge,2-5 days,2-3 weeks,6 months,,
+78,"Goat, ground",Meat / Fresh,fridge,,1-2 days,3-4 months,,
+71,"Goat, less tender whole cuts (stew meat, riblets, shanks)",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+70,"Goat, tender whole cuts (legs, ribs, shoulder, loin)",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+125,"Goose, domestic or wild, whole",Poultry / Fresh,fridge,,1-2 days,6 months,,
+378,Graham cracker/animal cracker,Shelf Stable Foods,pantry,6-9 months,,,,
+555,Granola,Shelf Stable Foods,pantry,6-9 months,,,,
+261,Grapes,Produce / Fresh Fruits,fridge,1 day,1 week,1 month,,
+523,Grapeseed oil,Shelf Stable Foods,pantry,1 year,,,,
+344,"Gravy, jars and cans","Condiments, Sauces & Canned Goods",pantry,2-5 years,,,,1-2 days
+287,Greens,Produce / Fresh Vegetables,fridge,,1-4 days,10-12 months,,
+627,"Grits, boxed",Shelf Stable Foods,pantry,12 months,,,,
+115,Ground turkey or chicken,Poultry / Fresh,fridge,,1-2 days,3-4 months,,
+180,Guacamole,Deli & Prepared Foods,fridge,,3-4 days,3-4 months,,
+262,Guava,Produce / Fresh Fruits,fridge,until ripe,2-4 days,not recommended,,
+380,Gummy (fruit) snacks,Shelf Stable Foods,pantry,6-9 months,,,,
+419,Ham salad,Deli & Prepared Foods,fridge,,3-4 days,not recommended,,
+82,"Ham, canned (“keep refrigerated” label)",Meat / Smoked or Processed,fridge,,6-9 months,not recommended,,
+97,"Ham, country ham (whole or half)",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+92,"Ham, fresh, cook-before-eating, arm picnic shoulder, boneless",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+90,"Ham, fresh, cook-before-eating, bone-in, half",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+89,"Ham, fresh, cook-before-eating, bone-in, whole",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+91,"Ham, fresh, cook-before-eating, shank or butt portion, bone-in",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+93,"Ham, fresh, cook-before-eating, shoulder roll (butt), boneless",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+96,"Ham, fresh, uncooked, half leg, bone-in",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+94,"Ham, fresh, uncooked, whole leg, bone-in",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+95,"Ham, fresh, uncooked, whole leg, boneless",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+86,"Ham, fully cooked, arm picnic shoulder, boneless",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+84,"Ham, fully cooked, bone-in, half",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+83,"Ham, fully cooked, bone-in, whole",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+87,"Ham, fully cooked, canned, boneless (refrigerated)",Meat / Smoked or Processed,fridge,,6-9 months,1-2 months,,3-5 days
+85,"Ham, fully cooked, slices, half, or spiral cut",Meat / Smoked or Processed,fridge,,3-4 days,1-2 months,,
+88,"Ham, fully cooked, vacuum packed, boneless",Meat / Smoked or Processed,fridge,,2 weeks,1-2 months,,
+515,"Ham, pre-packaged, luncheon/deli meat",Deli & Prepared Foods,fridge,,2 weeks,1-2 months,,3-5 days
+108,"Ham, shelf-stable cans",Meat / Shelf Stable Foods,pantry,6-9 months,,,,5-14 days
+676,"Ham, uncured, fresh, cooked",Meat / Smoked or Processed,fridge,,3-4 days,3-4 months,,
+677,"Ham, uncured, fresh, uncooked",Meat / Fresh,fridge,,3-5 days,6 months,,
+539,Hard liquors,Beverages,pantry,indefinitely,,,,
+288,Herbs,Produce / Fresh Vegetables,fridge,,7-10 days,1-2 months,,
+236,"Herbs, dried",Baked Goods / Baking and Cooking,pantry,1-2 years,,,1-2 years,
+163,"Herring, glass packed, in wine sauce",Seafood / Smoked,fridge,,4-6 months,not recommended,,
+435,Hoisin sauce,"Condiments, Sauces & Canned Goods",pantry,18-24 months,,,,3-6 months
+345,Honey,"Condiments, Sauces & Canned Goods",pantry,2 years,,,,
+497,Honeydew,Produce / Fresh Fruits,fridge,2-7 days,3-4 days,12 months,,
+346,"Horseradish, in jar","Condiments, Sauces & Canned Goods",fridge,,12 months,,,3-4 months
+98,Hot dogs,Meat / Smoked or Processed,fridge,,2 weeks,1-2 months,,1 week
+548,Hot peppers,Produce / Fresh Vegetables,fridge,,1 week,9 months,,
+559,Hot sauce,"Condiments, Sauces & Canned Goods",pantry,6 months,,,,
+181,"Hummus, commercial (pasteurized, with preservatives)",Deli & Prepared Foods,fridge,,3 months,not recommended,,7 days
+183,"Hummus, traditional (no preservatives, not pasteurized)",Deli & Prepared Foods,fridge,,7 days,not recommended,,
+317,Ice cream,Food Purchased Frozen,freezer,,,6 months,,
+318,Ice pops,Food Purchased Frozen,freezer,,,9 months,,
+652,"Instant breakfast drinks, bottled",Shelf Stable Foods,pantry,6 months,,,,
+347,"Jams, jellies, and preserves","Condiments, Sauces & Canned Goods",pantry,6-18 months,,,,6-12 months
+363,Jars or pouches,Baby Food,fridge,,,,,2-3 days
+109,"Jerky, commercially dried",Meat / Shelf Stable Foods,pantry,12 months,,,,2-3 months
+110,"Jerky, homemade",Meat / Shelf Stable Foods,fridge,1-2 months,1-2 months,,,
+492,"Jicama, fresh",Produce / Fresh Vegetables,fridge,4 months,2-3 weeks,,,
+319,Juice concentrates,Food Purchased Frozen,freezer,,,2 years,,
+405,"Juice, boxes",Beverages,pantry,until the package date,,,,8-12 days
+423,Kale,Produce / Fresh Vegetables,fridge,,3-5 days,8-12 months,,
+25,"Kefir, fermented milk",Dairy Products & Eggs,fridge,,1 week,not recommended,,1-2 days
+348,"Ketchup, cocktail, or chili sauce","Condiments, Sauces & Canned Goods",pantry,1 year,,,,6 months
+493,Kimchi,Produce / Fresh Vegetables,fridge,,6-12 months,,,
+263,Kiwi fruit,Produce / Fresh Fruits,fridge,until ripe,3-6 days,not recommended,,
+494,Kohlrabi,Produce / Fresh Vegetables,fridge,,1 week,8-12 months,,
+666,"Kugel, commercial",Food Purchased Frozen,freezer,,,1 year,,
+667,"Kugel, homemade",Deli & Prepared Foods,fridge,,3-4 days,1 month,,
+414,Kumquats,Produce / Fresh Fruits,fridge,until ripe,3 weeks,not recommended,,
+55,"Lamb, breast, rolled",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+51,"Lamb, chops, ribs, or loin",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+47,"Lamb, crown roast",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+49,"Lamb, cubes for kabobs",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+50,"Lamb, ground",Meat / Fresh,fridge,,1-2 days,3-4 months,,
+52,"Lamb, leg steaks",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+45,"Lamb, leg, bone-in - large",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+44,"Lamb, leg, bone-in - small",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+46,"Lamb, leg; boneless, rolled",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+54,"Lamb, shanks",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+48,"Lamb, shoulder roast or shank leg half",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+53,"Lamb, stew meat, pieces",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+144,"Lean fish, cod, flounder, haddock, halibut, sole, etc.",Seafood / Fresh,fridge,,1-2 days,6-8 months,,
+145,"Lean fish, pollock, ocean perch, rockfish, sea trout.",Seafood / Fresh,fridge,,1-2 days,4-8 months,,
+289,Leeks,Produce / Fresh Vegetables,fridge,,1-2 weeks,10-12 months,,
+175,"Leftovers, pizza",Deli & Prepared Foods,fridge,,3-4 days,1-2 months,,
+173,"Leftovers, with meat, fish, poultry, or egg",Deli & Prepared Foods,fridge,,3-4 days,2-3 months,,
+174,"Leftovers, without meat, fish, poultry, or egg (such as cooked vegitables, rice, or potatoes)",Deli & Prepared Foods,fridge,,3-4 days,1-2 months,,
+529,Lemon extract,Baked Goods / Baking and Cooking,pantry,2 years,,,12 months,
+448,Lemon juice,Beverages,pantry,12-18 months,,,,2 months
+536,"Lemon juice, fresh squeezed",Beverages,fridge,,6 days,12 months,,
+505,Lemongrass,Produce / Fresh Vegetables,fridge,,7-9 days,6 months,,
+334,"Lentils, dried","Grains, Beans & Pasta",pantry,1 year,,,1 year,
+290,"Lettuce, iceberg, romaine",Produce / Fresh Vegetables,fridge,,1-2 weeks,not recommended,,
+291,"Lettuce, leaf, spinach",Produce / Fresh Vegetables,fridge,,3-7 days,not recommended,,
+447,Lime juice,Beverages,pantry,12-18 months,,,,2 months
+369,Liquid concentrate or ready-to-feed formula,Baby Food,fridge,,,,,2 days
+157,"Live clams, mussels, crab, and oysters",Seafood / Shellfish,fridge,,1-2 days,2-3 months,,
+320,Lobster tails,Food Purchased Frozen,fridge,,3-4 days,8 months,,
+192,"Luncheon meat or poultry, pre-packaged",Deli & Prepared Foods,fridge,,2 weeks,1-2 months,,3-5 days
+184,"Luncheon meat or poultry, store-sliced",Deli & Prepared Foods,fridge,,3-5 days,1-2 months,,
+440,"Macadamias, no shell",Shelf Stable Foods,fridge,2-4 weeks,12 months,24 months,,
+542,"Macaroons, french",Baked Goods / Bakery,pantry,1-2 days,,3 months,,
+185,"Main dishes or meals, hot or refrigerated",Deli & Prepared Foods,fridge,,3-4 days,2-3 months,,
+26,Margarine,Dairy Products & Eggs,fridge,,6 months,12 months,,
+349,Marinades,"Condiments, Sauces & Canned Goods",pantry,1 year,,,,6 months
+570,"Marinated vegetables, in oil",Produce / Fresh Vegetables,fridge,,3-4 days,,,
+382,Marshmallow crème,Shelf Stable Foods,pantry,2-5 months,,,1 month,
+381,Marshmallows,Shelf Stable Foods,pantry,1 year,,,1 month,
+350,"Mayonnaise, commercial","Condiments, Sauces & Canned Goods",pantry,3-6 months,,,,2 months
+111,"Meat products, canned",Meat / Shelf Stable Foods,pantry,5 years,,,,3-4 days
+186,"Meats, covered with gravy or broth",Deli & Prepared Foods,fridge,,3-4 days,6 months,,
+264,Melons,Produce / Fresh Fruits,fridge,until ripe,2 weeks,1 month,,2-4 days
+383,"Milk, canned evaporated or condensed",Shelf Stable Foods,pantry,12 months,,,,4-5 days
+543,"Milk, lactose-free",Dairy Products & Eggs,fridge,,,not recommended,,1 week
+27,"Milk, plain or flavored",Dairy Products & Eggs,fridge,,until the package date,3 months,,
+644,"Milk, shelf-stable",Shelf Stable Foods,pantry,6-12 months,,,,5-7 days
+659,"Milk, ultra-pasteurized",Shelf Stable Foods,fridge,,1-3 months,,,7-10 days
+584,"Millet, flour, meal",Baked Goods / Baking and Cooking,pantry,1 month,,2 months,,
+583,"Millet, whole grain","Grains, Beans & Pasta",pantry,2 months,,4 months,,
+507,Mint,Produce / Fresh Vegetables,fridge,1-2 weeks,2-3 weeks,,,
+169,Miso,Vegetarian Proteins,fridge,,1 year,not recommended,,
+384,Molasses,Shelf Stable Foods,pantry,1-2 years,,,6 months,
+452,"Muffin, commercially packaged",Baked Goods / Bakery,pantry,3-7 days,,3 months,,
+451,"Muffin, homemade - including bran, blueberry, banana, corn, chocolate chip",Baked Goods / Bakery,pantry,3-7 days,,2-3 months,,
+453,"Muffin, mix, dry, commercially packaged",Baked Goods / Bakery,pantry,9 months,,,,
+680,"Mung bean, dry, food-grade bags","Grains, Beans & Pasta",fridge,1 year,1 year,1 year,,
+681,"Mung bean, dry, vacuum-sealed","Grains, Beans & Pasta",pantry,8-10 years,,,,
+679,"Mung bean, sprouts","Grains, Beans & Pasta",fridge,,4-6 weeks,,,
+292,Mushrooms,Produce / Fresh Vegetables,fridge,,3-7 days,10-12 months,,
+385,"Mushrooms, dried",Shelf Stable Foods,pantry,1-2 years,,,3 months,
+351,Mustard,"Condiments, Sauces & Canned Goods",pantry,1-2 years,,,,1 year
+684,"Mustard, dried, ground",Shelf Stable Foods,pantry,6 months,,1-2 years,,
+477,"Nacho cheese, store bought",Dairy Products & Eggs,pantry,2 years,,3 months,,2 weeks
+406,"Nectar, papaya, mango, guava, or guavabana",Beverages,pantry,12-18 months,,,,
+228,Nut oils,Baked Goods / Baking and Cooking,pantry,6-12 months,,,3-8 months,6-8 months
+476,"Nutmeg, ground, dried, commercially bottled or purchased in bulk",Shelf Stable Foods,pantry,3-4 years,,,,
+651,"Nutrition supplement drinks, bottled",Shelf Stable Foods,pantry,until the package date,,,,
+558,"Nutrition supplement drinks, canned",Beverages,pantry,2-5 years,,,,2 days
+386,"Nuts, jars or cans",Shelf Stable Foods,pantry,1 year,,6-12 months,2-9 months,4-6 months
+586,"Oats, flour, meal",Baked Goods / Baking and Cooking,pantry,2 months,,4 months,,
+585,"Oats, whole grain","Grains, Beans & Pasta",pantry,4 months,,8 months,,
+227,"Oils, olive or vegetable",Baked Goods / Baking and Cooking,pantry,6-12 months,,,3-5 months,4 months
+293,Okra,Produce / Fresh Vegetables,fridge,1 day,2-3 days,10-12 months,,
+352,"Olives, black and green","Condiments, Sauces & Canned Goods",pantry,12-18 months,,,,2 weeks
+187,"Olives, from olive bar",Deli & Prepared Foods,fridge,,2 weeks,not recommended,,
+475,"Onion powder, dried, commercially bottled or purchased in bulk",Shelf Stable Foods,pantry,3-4 years,,,,
+295,"Onions, spring or green",Produce / Fresh Vegetables,fridge,1 month,1 week,10-12 months,,
+294,"Onions, yellow, white, red, etc.",Produce / Fresh Vegetables,fridge,1 month,2 months,10-12 months,,
+456,"Orange juice, commercially frozen concentrate",Beverages,freezer,,,12 months,,
+455,"Orange juice, commercially packaged carton",Beverages,fridge,,,8-12 months,,7-10 days
+457,"Orange juice, freshly squeezed",Beverages,fridge,,2-3 days,2-3 weeks,,
+510,Oregano,Produce / Fresh Vegetables,fridge,1-2 weeks,2-3 weeks,,,
+434,Oyster sauce,"Condiments, Sauces & Canned Goods",pantry,18-24 months,,,,3-6 months
+321,"Pancakes, waffles",Food Purchased Frozen,freezer,,not recommended,3 months,,
+265,"Papaya, mango, feijoa, passionfruit, casaha melon",Produce / Fresh Fruits,fridge,3-5 days,1 week,6-8 months,,
+611,"Parsley, fresh",Produce / Fresh Vegetables,fridge,,2-3 days,3-4 months,,
+420,Pasta salad,Deli & Prepared Foods,fridge,,3-5 days,not recommended,,
+335,"Pasta, dry, without eggs","Grains, Beans & Pasta",pantry,2 years,,,1 year,
+665,Pastrami,Meat / Smoked or Processed,fridge,,40 days,,,
+204,"Pastries, danish",Baked Goods / Bakery,pantry,5-10 days,,not recommended,,14 months
+188,Pate,Deli & Prepared Foods,fridge,,1-2 days,1-2 months,,
+563,"Pate, meat",Meat / Smoked or Processed,fridge,,7 days,,,
+564,"Pate, poultry",Poultry / Cooked or Processed,fridge,,7 days,,,
+266,"Peaches, nectarines, plums, pears, sapote",Produce / Fresh Fruits,fridge,until ripe,3-5 days,2 months,,
+387,"Peanut butter, commercial",Shelf Stable Foods,pantry,6-24 months,,,2-3 months,
+488,"Peanut butter, commercially produced, containing hydrogenated fat or other stabilizers",Shelf Stable Foods,fridge,6-9 months,12 months,,2-3 months,3-4 months
+489,"Peanut butter, natural",Shelf Stable Foods,fridge,,12 months,,,3-4 months
+498,"Peanuts, boiled, shelled","Grains, Beans & Pasta",pantry,3 years,,indefinitely,,7 days
+442,"Peanuts, no shell",Shelf Stable Foods,fridge,4 weeks,12 months,24 months,,
+441,"Peanuts, shell",Shelf Stable Foods,fridge,4 months,12 months,24 months,,
+337,"Peas, dried split","Grains, Beans & Pasta",pantry,1 year,,,1 year,
+655,"Pecans, chopped",Shelf Stable Foods,fridge,,12 months,2 years,,
+444,"Pecans, no shell",Shelf Stable Foods,fridge,2-4 weeks,9 months,24 months,,
+443,"Pecans, shell",Shelf Stable Foods,fridge,2-4 weeks,12 months,24 months,,
+388,Pectin,Shelf Stable Foods,pantry,until the package date,,,1 month,
+296,Peppers,Produce / Fresh Vegetables,fridge,,4-14 days,6-8 months,,
+354,"Pesto, jarred","Condiments, Sauces & Canned Goods",fridge,,6 months,1 month,,3 days
+126,"Pheasant, young, whole",Poultry / Fresh,fridge,,1-2 days,6 months,,
+353,Pickles,"Condiments, Sauces & Canned Goods",pantry,1 year,,,,1-3 months
+554,"Pie crust, refrigerated",Baked Goods / Refrigerated Dough,fridge,,until the package date,2 months,,
+208,"Pies, mincemeat",Baked Goods / Bakery,pantry,2 hours,,8 months,,1 week
+209,"Pies, pecan",Baked Goods / Bakery,pantry,2 hours,,1-2 months,,3-4 days
+210,"Pies, pumpkin",Baked Goods / Bakery,pantry,2 hours,,1-2 months,,3-4 days
+620,"Pimento cheese, packaged",Dairy Products & Eggs,fridge,,until the package date,,,4 weeks
+653,Pine nuts,Shelf Stable Foods,fridge,2-3 weeks,3 months,9 months,,
+267,Pineapple,Produce / Fresh Fruits,fridge,until ripe,5-7 days,10-12 months,,
+445,"Pistachios, shell or no shell",Shelf Stable Foods,fridge,3 weeks,12 months,24 months,,
+480,Pitaya/dragon fruit,Produce / Fresh Fruits,fridge,2-5 days,2-3 weeks,10-12 months,,
+571,"Pizza, frozen",Food Purchased Frozen,fridge,,3-4 days,12 months,,
+268,Plantains,Produce / Fresh Fruits,fridge,until ripe,3-5 days,10-12 months,,
+657,"Polenta, frozen",Food Purchased Frozen,freezer,,,12 months,,
+656,"Polenta, shelf-stable",Shelf Stable Foods,pantry,until the package date,,not recommended,,5-7 days
+269,Pomegranate,Produce / Fresh Fruits,fridge,2-5 days,1-3 months,10-12 months,,
+390,"Popcorn, commercially popped in bags",Shelf Stable Foods,pantry,2-3 months,,,1-2 weeks,
+389,"Popcorn, dry kernels in jar",Shelf Stable Foods,pantry,2 years,,,1 year,
+391,"Popcorn, microwave packets",Shelf Stable Foods,pantry,6-12 months,,,1-2 days,
+556,Pork rinds,Shelf Stable Foods,pantry,4 months,,,,
+436,Pork roll,Meat / Smoked or Processed,fridge,,until the package date,,,7 days
+66,"Pork, crown roast - large",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+65,"Pork, crown roast - small",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+73,"Pork, ground",Meat / Fresh,fridge,,1-2 days,3-4 months,,
+63,"Pork, loin chops, bone-in",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+64,"Pork, loin chops, boneless",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+60,"Pork, loin roast, bone-in",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+61,"Pork, loin roast, boneless",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+75,"Pork, loin, cubes",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+72,"Pork, ribs",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+74,"Pork, shoulder",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+67,"Pork, tenderloin",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+69,"Pork, tenderloin medallions or loin cubes",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+392,Potato chips,Shelf Stable Foods,pantry,2 months,,,1-2 weeks,
+191,Potato salad,Deli & Prepared Foods,fridge,,3-5 days,not recommended,,
+297,Potatoes,Produce / Fresh Vegetables,fridge,1-2 months,1-2 weeks,10-12 months,,
+393,"Potatoes, instant",Shelf Stable Foods,pantry,10-15 months,,,6-12 months,
+140,"Poultry pieces, covered with gravy or broth",Deli & Prepared Foods,fridge,,3-4 days,1-2 months,,
+465,Powdered milk,Dairy Products & Eggs,pantry,3-5 years,,,3 months,
+394,Pretzels,Shelf Stable Foods,pantry,4-9 months,,,3 weeks,
+479,Prickly pear,Produce / Fresh Fruits,fridge,2-5 days,1-2 weeks,10-12 months,,
+675,Prosciutto,Meat / Smoked or Processed,fridge,,2-3 months,1 month,,
+28,Pudding,Dairy Products & Eggs,fridge,,until the package date,not recommended,,2 days
+395,Pudding mixes,Shelf Stable Foods,pantry,1 year,,,3-4 months,
+551,Puff pastry,Baked Goods / Refrigerated Dough,freezer,,,12 months,,
+605,"Pumpkin seeds, raw, in-shell",Shelf Stable Foods,pantry,6 months,not recommended,,,
+604,"Pumpkin seeds, raw, no shell",Shelf Stable Foods,fridge,6 months,6 months,,,
+607,"Pumpkin seeds, roasted, in-shell",Shelf Stable Foods,pantry,6 months,,,,
+606,"Pumpkin seeds, roasted, no-shell",Shelf Stable Foods,pantry,6 months,,,,
+298,Pumpkins,Produce / Fresh Vegetables,fridge,2-3 months,3-5 months,,,
+530,Pure vanilla extract,Baked Goods / Baking and Cooking,pantry,2 years,,,12 months,
+127,"Quail, whole",Poultry / Fresh,fridge,,1-2 days,6 months,,
+546,"Quark, fresh cheese",Dairy Products & Eggs,fridge,,7-10 days,,,
+211,Quiche,Baked Goods / Bakery,pantry,2 hours,,2-3 months,,3-5 days
+426,"Quinoa, cooked","Grains, Beans & Pasta",fridge,,6-7 days,6-12 months,,
+425,"Quinoa, uncooked","Grains, Beans & Pasta",pantry,2-3 years,,,,
+595,"Rabbit, whole, fresh",Meat / Fresh,fridge,,2 days,9 months,,
+674,Radicchio,Produce / Fresh Vegetables,fridge,,2-3 weeks,,,
+299,Radishes,Produce / Fresh Vegetables,fridge,,10-14 days,not recommended,,
+482,Raspberries,Produce / Fresh Fruits,fridge,,2-3 days,8-12 months,,
+106,Raw kabobs with vegetables,Meat / Stuffed or Assembled,fridge,,1-2 days,3-4 months,,
+132,Raw kabobs with vegetables,Poultry / Stuffed or Assembled,fridge,,1-2 days,3-4 months,,
+172,"Re-hydrated textured soy protein, (TSP)",Vegetarian Proteins,fridge,3-4 months,3-4 days,,,
+246,Ready-to-bake pie crust,Baked Goods / Refrigerated Dough,fridge,,until the package date,2 months,,
+462,Red wine,Beverages,pantry,3-5 years,,,,1-3 days
+499,Refried beans,"Grains, Beans & Pasta",pantry,3 years,,,,2-3 days
+500,Relish,"Condiments, Sauces & Canned Goods",fridge,30 months,9 months,,,
+112,Retort pouches or boxes,Meat / Shelf Stable Foods,fridge,,,,,3-4 days
+143,Retort pouches or boxes,Poultry / Shelf Stable Foods,fridge,,,,,3-4 days
+300,Rhubarb,Produce / Fresh Vegetables,fridge,,3-7 days,,,
+428,Rice milk,Dairy Products & Eggs,fridge,,until the package date,,,7-10 days
+339,"Rice, brown","Grains, Beans & Pasta",pantry,1 year,,,1 year,6 months
+338,"Rice, white or wild","Grains, Beans & Pasta",pantry,2 years,,,1 year,6 months
+490,Ricotta,Dairy Products & Eggs,fridge,,2 weeks,not recommended,,1 week
+616,"Roasted nuts (peanuts, cashews, almonds)",Shelf Stable Foods,pantry,until the package date,,,1-2 weeks,4 weeks
+458,"Roasted red peppers, jar",Shelf Stable Foods,fridge,,4-6 months,,,
+511,Rosemary,Produce / Fresh Vegetables,fridge,1-2 weeks,2-3 weeks,,,
+141,Rotisserie chicken,Poultry / Cooked or Processed,fridge,,3-4 days,4 months,,
+301,Rutabagas,Produce / Fresh Vegetables,fridge,1 week,2-3 weeks,8-10 months,,
+588,"Rye, flour, meal",Baked Goods / Baking and Cooking,pantry,3 months,,6 months,,
+587,"Rye, whole grain","Grains, Beans & Pasta",pantry,6 months,,12 months,,
+623,"Salad dressing, creamy","Condiments, Sauces & Canned Goods",pantry,6 months,,,,3-4 weeks
+626,"Salad dressing, dry,packaged","Condiments, Sauces & Canned Goods",pantry,until the package date,,,,4 weeks
+671,"Salad dressing, homemade","Condiments, Sauces & Canned Goods",fridge,,,,,2 weeks
+625,"Salad dressing, vinaigrette","Condiments, Sauces & Canned Goods",pantry,6 months,,,,4 weeks
+624,"Salad dressing, vinaigrette,homemade","Condiments, Sauces & Canned Goods",fridge,,2-3 weeks,,,
+356,"Salad dressings, commercial, bottled","Condiments, Sauces & Canned Goods",pantry,10-12 months,,,,1-3 months
+516,"Salami, pre-packaged, luncheon/deli meat",Deli & Prepared Foods,fridge,,2 weeks,1-2 months,,3-5 days
+572,"Salsa, fresh",Deli & Prepared Foods,fridge,,4-7 days,,,
+646,"Salsa, homemade, canned","Condiments, Sauces & Canned Goods",pantry,9-12 months,,,,
+645,"Salsa, homemade, fresh",Deli & Prepared Foods,fridge,,5-7 days,12 months,,
+357,"Salsa, picante and taco sauces","Condiments, Sauces & Canned Goods",pantry,1 year,,,,1 month
+468,"Salt, table, plain, or iodized",Shelf Stable Foods,pantry,indefinitely,,,,
+358,"Sauce mixes, nondairy (spaghetti, taco, etc.)","Condiments, Sauces & Canned Goods",pantry,2 years,,,,
+103,"Sausage, fully cooked smoked links, kielbasa",Meat / Smoked or Processed,fridge,,1 week,1-2 months,,
+104,"Sausage, hard, dry (pepperoni), sliced",Meat / Smoked or Processed,fridge,,2-3 weeks,1-2 months,,
+102,"Sausage, raw bulk type or patties",Meat / Smoked or Processed,fridge,,1-2 days,1-2 months,,
+323,"Sausages, precooked",Food Purchased Frozen,fridge,,3-4 days,1-2 months,,
+322,"Sausages, uncooked",Food Purchased Frozen,fridge,,3-4 days,1-2 months,,
+150,Scallops,Seafood / Shellfish,fridge,,1-3 days,6-18 months,,
+417,"Seafood salads, (tuna salad, shrimp salad, salmon salad, mixed seafood salad, etc.)",Deli & Prepared Foods,fridge,,3-4 days,not recommended,,
+619,"Seafood, canned",Shelf Stable Foods,pantry,1 year,,,,1-2 days
+233,Seasoning blends,Baked Goods / Baking and Cooking,pantry,1-2 years,,,1-2 years,
+612,Sesame oil,Shelf Stable Foods,pantry,2 years,,,6 months,
+613,Sesame seeds,Shelf Stable Foods,pantry,5 years,,,,
+324,"Sherbet, sorbet",Food Purchased Frozen,freezer,,not recommended,9 months,,
+230,"Shortening, solid",Baked Goods / Baking and Cooking,pantry,1-2 years,,,6-12 months,
+151,"Shrimp, crayfish",Seafood / Shellfish,fridge,,1-3 days,6-18 months,,
+325,"Shrimp, shellfish",Food Purchased Frozen,fridge,,3-4 days,12-18 months,,
+153,"Shucked clams, mussels, and oysters",Seafood / Shellfish,fridge,,3-10 days,3-4 months,,
+407,"Soda, carbonated cola drinks, mixers, diet sodas; bottles or cans",Beverages,fridge,,,,,2-3 days
+590,"Sorghum, flour, meal",Baked Goods / Baking and Cooking,pantry,2 months,,4 months,,
+589,"Sorghum, whole grain","Grains, Beans & Pasta",pantry,4 months,,8 months,,
+396,"Soup mixes, dry bouillon",Shelf Stable Foods,pantry,1 year,,,1 year,
+193,"Soup, stews",Deli & Prepared Foods,fridge,,3-4 days,2-3 months,,
+29,Sour cream,Dairy Products & Eggs,fridge,,until the package date,not recommended,,
+326,Soy crumbles and hot dogs,Food Purchased Frozen,fridge,,3-4 days,1-2 months,,
+170,"Soy flour, full-fat",Vegetarian Proteins,fridge,2 months,6 months,,,
+327,Soy meat substitutes,Food Purchased Frozen,fridge,,3-4 days,12-18 months,,
+421,Soy milk,Dairy Products & Eggs,fridge,,until the package date,,,7-10 days
+408,Soy or rice beverage,Beverages,fridge,,,,,7-10 days
+360,Soy sauce or teriyaki sauce,"Condiments, Sauces & Canned Goods",pantry,3 years,,,,1 month
+359,"Spaghetti sauce, in jars","Condiments, Sauces & Canned Goods",pantry,18 months,,,,4 days
+597,"Spaghetti squash, cut",Produce / Fresh Vegetables,fridge,,4-5 days,,,
+596,"Spaghetti squash, whole",Produce / Fresh Vegetables,fridge,2 months,1-2 weeks,,,
+592,"Spelt, flour, meal",Baked Goods / Baking and Cooking,pantry,3 months,,6 months,,
+591,"Spelt, whole grain","Grains, Beans & Pasta",pantry,6 months,,12 months,,
+238,"Spice/spices, ground",Baked Goods / Baking and Cooking,pantry,2-3 years,,,2-3 years,
+237,"Spice/spices, whole",Baked Goods / Baking and Cooking,pantry,3-4 years,,,3-4 years,
+302,"Squash, summer and zucchini",Produce / Fresh Vegetables,fridge,1-5 days,4-5 days,10-12 months,,
+303,"Squash, winter",Produce / Fresh Vegetables,fridge,2-6 weeks,1-3 months,10-12 months,,
+152,Squid,Seafood / Shellfish,fridge,,1-3 days,6-18 months,,
+478,Star fruit,Produce / Fresh Fruits,fridge,1 week,1-2 weeks,10-12 months,,
+481,Strawberries,Produce / Fresh Fruits,fridge,,2-3 days,8-12 months,,
+544,String Cheese,Dairy Products & Eggs,fridge,,5 months,,,
+131,"Stuffed, raw chicken breasts",Poultry / Stuffed or Assembled,fridge,,1-2 days,9 months,,
+105,"Stuffed, raw pork chops",Meat / Stuffed or Assembled,fridge,,1-2 days,9 months,,
+242,Sugar substitutes,Baked Goods / Baking and Cooking,pantry,2 years,,,indefinitely,
+239,"Sugar, brown",Baked Goods / Baking and Cooking,pantry,indefinitely,,,18-24 months,
+241,"Sugar, confectioners",Baked Goods / Baking and Cooking,pantry,indefinitely,,,18-24 months,
+240,"Sugar, granulated",Baked Goods / Baking and Cooking,pantry,indefinitely,,,18-24 months,
+397,"Sun dried tomatoes, jar",Shelf Stable Foods,pantry,1 year,,,3-6 months,3-6 months
+522,Sunflower oil,Shelf Stable Foods,pantry,1 year,,,,
+608,"Sunflower seeds, raw, unsalted, no shell",Shelf Stable Foods,pantry,12 months,,,,
+609,"Sunflower seeds, roasted, no shell",Shelf Stable Foods,pantry,12 months,,,3-4 months,7-8 months
+610,"Sunflower seeds, roasted, salted, in shell",Shelf Stable Foods,pantry,until the package date,,,,
+149,Surimi seafood,Seafood / Fresh,fridge,,until the package date,9 months,,
+550,Swiss chard,Produce / Fresh Vegetables,fridge,,1-2 weeks,,,
+398,Syrup,Shelf Stable Foods,pantry,1 year,,,,6 months
+416,Tahini,"Condiments, Sauces & Canned Goods",pantry,1 year,,,,3 weeks
+304,Tamarind,Produce / Fresh Vegetables,fridge,1-3 weeks,6 months,1 year,,
+231,Tamarind paste,Baked Goods / Baking and Cooking,pantry,6-12 months,,,6 months,2-3 months
+502,Tapenade,Shelf Stable Foods,fridge,9 months,9 months,,,
+243,Tapiocas,Baked Goods / Baking and Cooking,pantry,12 months,,,12 months,
+305,Taro,Produce / Fresh Vegetables,fridge,7 days,2-3 days,,,
+410,"Tea, bags",Beverages,pantry,18-36 months,,,6-12 months,
+411,"Tea, instant",Beverages,pantry,2-3 years,,,6-12 months,
+412,"Tea, loose",Beverages,pantry,2 years,,,6-12 months,
+594,"Teff, flour, meal",Baked Goods / Baking and Cooking,pantry,2 months,,4 months,,
+593,"Teff, whole grain","Grains, Beans & Pasta",pantry,4 months,,8 months,,
+328,Tempeh,Food Purchased Frozen,fridge,,3-4 days,6 months,,
+171,"Textured soy protein, (TSP)",Vegetarian Proteins,pantry,2 years,,,3-4 months,
+560,Thai red curry paste,"Condiments, Sauces & Canned Goods",pantry,2 years,,,,5 days
+513,Thyme,Produce / Fresh Vegetables,fridge,1-2 weeks,2-3 weeks,,,
+399,Toaster pastries,Shelf Stable Foods,pantry,6-12 months,,,1-2 weeks,
+168,Tofu,Vegetarian Proteins,fridge,,1 week,5 months,,
+501,Tomato paste,Shelf Stable Foods,pantry,27 months,,2-3 months,,5 days
+647,"Tomato Sauce, homemade, canned","Condiments, Sauces & Canned Goods",pantry,9-12 months,,,,
+599,"Tomato sauce, spaghetti, pizza","Condiments, Sauces & Canned Goods",pantry,until the package date,,,,3-5 days
+306,Tomatoes,Produce / Fresh Vegetables,pantry,until ripe,,2 months,,
+553,"Tortillas, corn","Grains, Beans & Pasta",fridge,25-45 days,60-90 days,,,
+196,"Tortillas, flour","Grains, Beans & Pasta",pantry,3 months,,6 months,,3 months
+245,"Tube cans, of biscuits, rolls, pizza dough, etc.",Baked Goods / Refrigerated Dough,fridge,,until the package date,not recommended,,
+618,"Tuna, canned",Shelf Stable Foods,pantry,3 years,,,,
+617,"Tuna, packet",Shelf Stable Foods,pantry,18 months,,,,3-4 days
+133,Turducken,Poultry / Stuffed or Assembled,freezer,,not recommended,9 months,,
+431,Turkey bacon,Poultry / Cooked or Processed,fridge,,2 weeks,2-4 months,,7 days
+119,"Turkey parts, breast halves, bone-in",Poultry / Fresh,fridge,,1-2 days,9 months,,
+120,"Turkey parts, breast halves, boneless",Poultry / Fresh,fridge,,1-2 days,9 months,,
+121,"Turkey parts, legs or thighs",Poultry / Fresh,fridge,,1-2 days,9 months,,
+514,"Turkey, pre-packaged, luncheon/deli meat",Deli & Prepared Foods,fridge,,2 weeks,1-2 months,,3-5 days
+114,"Turkey, whole",Poultry / Fresh,fridge,,1-2 days,12 months,,
+307,Turnips,Produce / Fresh Vegetables,fridge,,2 weeks,8-10 months,,
+77,"Variety meats, liver, tongue, chitterlings, etc.",Meat / Fresh,fridge,,1-2 days,3-4 months,,
+59,"Veal, ground",Meat / Fresh,fridge,,1-2 days,3-4 months,,
+57,"Veal, leg rump or round roast, boneless",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+58,"Veal, loin roast, bone-in",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+56,"Veal, shoulder roast, boneless",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+545,Vegan Cheddar Cheese,Dairy Products & Eggs,fridge,,4 months,,,3-7 days
+568,"Vegetable juice, commercial, sold refrigerated",Beverages,fridge,,1 month,,,
+569,"Vegetable juice, homemade",Beverages,fridge,,,,,3-5 days
+567,"Vegetable juice, shelf-stable",Beverages,pantry,18 months,,,,
+229,Vegetable oil sprays,Baked Goods / Baking and Cooking,pantry,2 years,,,1 year,
+629,"Vegetable soup, homemade",Deli & Prepared Foods,fridge,,3-4 days,3 months,,
+487,"Vegetable stock/broth, commercially produced","Condiments, Sauces & Canned Goods",fridge,until the package date,7 days,2-3 months,,3-4 days
+331,Vegetables,Food Purchased Frozen,fridge,,3-4 days,10-18 months,,
+365,Vegetables,Baby Food,fridge,,,,,2 days
+76,"Venison, round, rump, loin, or rib roast",Meat / Fresh,fridge,,3-5 days,4-12 months,,
+361,Vinegar,"Condiments, Sauces & Canned Goods",pantry,2 years,,,,
+446,"Walnuts, shell or no shell",Shelf Stable Foods,fridge,2-4 weeks,9-12 months,24 months,,
+413,"Water, commercially bottled",Beverages,pantry,indefinitely,,,,
+495,Watermelon,Produce / Fresh Fruits,fridge,1-2 days,3-4 days,12 months,,
+30,"Whipped cream, aerosol can",Dairy Products & Eggs,fridge,,3-4 weeks,not recommended,,
+31,"Whipped topping, aerosol can",Dairy Products & Eggs,fridge,,3 months,not recommended,,
+32,"Whipped topping, tub",Dairy Products & Eggs,fridge,,2 weeks,14 months,,
+463,White wine,Beverages,pantry,1-2 years,,,,1-3 days
+461,"Whole wheat bread, commercially baked & pre-sliced","Grains, Beans & Pasta",pantry,3-5 days,,3 months,,
+460,"Whole wheat bread, homemade","Grains, Beans & Pasta",pantry,3-5 days,,3 months,,
+459,Whole wheat flour,Baked Goods / Baking and Cooking,fridge,12 months,2 years,2 years,,
+362,Worcestershire sauce,"Condiments, Sauces & Canned Goods",pantry,1 year,,,,
+422,Yams/sweet potatoes,Produce / Fresh Vegetables,pantry,2-3 weeks,,,,
+561,"Yeast, packaged",Baked Goods / Baking and Cooking,pantry,2 years,,6 months,,4 months
+33,Yogurt,Dairy Products & Eggs,fridge,,1-2 weeks,1-2 months,,
+308,Yuca/cassava,Produce / Fresh Vegetables,fridge,7 days,3 days,1-2 months,,
+663,Yuzu juice,Beverages,fridge,4-6 months,9-12 months,1-2 years,,3-4 months
+664,"Yuzu, fruit, fresh",Beverages,fridge,,5-7 days,indefinitely,,
+547,"Zucchini, fresh, whole",Produce / Fresh Vegetables,fridge,,1 week,10 months,,

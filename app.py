@@ -1,0 +1,321 @@
+"""Fridge Agent website (tasks C1-C6). Run it locally with:
+
+    .venv\\Scripts\\python.exe -m streamlit run app.py
+
+Three tabs: plan a receipt (upload, check the table, approve reminders), my pantry
+(saved pantries, when Supabase is set up) and ask about your food (chat). The Approve
+button is the only way a calendar file gets made.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+import streamlit as st
+
+from agent import chat as chat_agent
+from agent import llm
+from agent.run import run_agent
+from food import calendar_file, expiry, recalls
+from storage import pantry as pantry_store
+from web import budget, plan
+
+MAX_UPLOAD_MB = 10
+BUDGET_GONE = "The demo budget is used up for today. Please try again tomorrow."
+log = logging.getLogger("fridge-agent")
+
+
+def today() -> date:
+    """Today where the user is; the server itself runs on UTC."""
+    try:
+        zone = ZoneInfo(llm.get_setting("APP_TIMEZONE") or "America/New_York")
+    except Exception:
+        zone = ZoneInfo("America/New_York")
+    return datetime.now(zone).date()
+
+
+def md(text) -> str:
+    """Text from a receipt, USDA or openFDA, escaped so it shows as plain text."""
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|>~<])", r"\\\1", str(text or ""))
+
+
+def safe_text(text) -> str:
+    """Model output without links or images, so injected text cannot add any."""
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", str(text or ""))
+    return re.sub(r"https?://\S+", "[link removed]", text)
+
+
+def day(value: date) -> str:
+    return f"{value:%a %b} {value.day}"
+
+
+# --------------------------------------------------------------------------- plan a receipt
+
+def read_receipt(photo) -> None:
+    if photo.size > MAX_UPLOAD_MB * 1024 * 1024:
+        st.error("That photo is over 10 MB. Please upload a smaller one.")
+        return
+    now = today()
+    if not budget.allows(now):
+        st.error(BUDGET_GONE)
+        return
+    with st.spinner("Reading your receipt and checking USDA data. This takes about a minute..."):
+        try:
+            result = run_agent(photo.getvalue(), today=now)
+        except ValueError as error:                  # not a usable photo
+            st.error(str(error))
+            return
+        except Exception:                            # AI service or network trouble
+            log.exception("run_agent failed")
+            st.error("The AI service did not answer. Please try again in a minute.")
+            return
+    budget.record(now, result.usage)
+    st.session_state.result = result
+    st.session_state.bought = result.bought
+    st.session_state.rows = plan.recompute_all(plan.rows_from_result(result), result.bought, now)
+    for key in ("ics", "editor", "test_ics"):
+        st.session_state.pop(key, None)
+
+
+def show_table(now: date) -> None:
+    st.markdown("Fix anything that looks wrong: rename an item, change where it is stored, "
+                "tick **Opened**, or type the date printed on milk or soda. Dates update at once.")
+    frame = pd.DataFrame(plan.table(st.session_state.rows), columns=list(plan.COLUMNS))
+    edited = st.data_editor(
+        frame, key="editor", hide_index=True, num_rows="fixed",
+        disabled=("usda_match", "use_by", "days_left", "note", "recall"),
+        column_config={
+            "remind": st.column_config.CheckboxColumn("Remind", help="Include in the reminders."),
+            "item": st.column_config.TextColumn("Item", max_chars=50,
+                                                help="Fix a misread name; the USDA match updates."),
+            "usda_match": st.column_config.TextColumn("USDA entry"),
+            "place": st.column_config.SelectboxColumn("Store in", options=list(expiry.PLACES)),
+            "opened": st.column_config.CheckboxColumn("Opened"),
+            "package_date": st.column_config.DateColumn(
+                "Printed date", help="For foods dated by the package (milk, soda)."),
+            "use_by": st.column_config.TextColumn("Use by"),
+            "days_left": st.column_config.NumberColumn("Days left", format="%d"),
+            "note": st.column_config.TextColumn("Notes", width="large"),
+            "recall": st.column_config.CheckboxColumn("Possible recall"),
+        })
+    rows = plan.apply_edits(st.session_state.rows, edited.to_dict("records"),
+                            st.session_state.bought, now)
+    if rows != st.session_state.rows:
+        st.session_state.rows = rows
+        st.session_state.pop("ics", None)            # an approved file must match the plan
+        st.rerun()
+
+
+def show_recalls(result) -> None:
+    found = [(line, recall) for line in result.rows for recall in line.get("recalls", [])]
+    if not found:
+        st.caption("No ongoing FDA recall matched these foods. " + recalls.COVERAGE)
+        return
+    with st.expander(f"Possible recalls ({len(found)}): compare the brand and lot on your "
+                     "package", expanded=True):
+        for line, recall in found:
+            st.markdown(f"**{md(line.get('name'))}**: {md(recall['product'])}. "
+                        f"{md(recall['reason'])} ({md(recall['firm'])}, reported "
+                        f"{recall['reported']}, {recall['class']}, {recall['recall_number']})")
+        st.caption(recalls.COVERAGE)
+
+
+def show_reminders(now: date) -> None:
+    st.subheader("3. Approve your reminders")
+    proposals = plan.reminders(st.session_state.rows, now)
+    if not proposals:
+        st.caption("No reminders yet: no item has a use-by date.")
+    else:
+        st.markdown("\n".join(f"- {day(item['date'])}, 9:00 am: {md(item['title'])}"
+                              for item in proposals))
+        st.caption("Each reminder also alerts you the day before. Nothing is sent anywhere: "
+                   "you get a calendar file to open on your phone.")
+        approve, cancel = st.columns(2)
+        if approve.button("Approve reminders", type="primary", key="approve"):
+            st.session_state.ics = calendar_file.build_calendar(proposals)
+        if cancel.button("Cancel", key="cancel"):
+            st.session_state.pop("ics", None)
+        if st.session_state.get("ics"):
+            st.download_button("Download calendar file", data=st.session_state.ics,
+                               file_name="fridge-agent-reminders.ics", mime="text/calendar",
+                               key="download")
+    with st.expander("Test a reminder on your phone"):
+        if st.button("Make a test reminder for 3 minutes from now", key="make_test"):
+            st.session_state.test_ics = calendar_file.build_test_calendar()
+        if st.session_state.get("test_ics"):
+            st.download_button("Download test reminder", data=st.session_state.test_ics,
+                               file_name="fridge-agent-test.ics", mime="text/calendar",
+                               key="download_test")
+
+
+def show_save() -> None:
+    st.subheader("4. Keep it (optional)")
+    if not pantry_store.configured():
+        st.caption("Saved pantries are not set up on this server yet. The plan and the "
+                   "calendar file work without them.")
+        return
+    if st.button("Save to my pantry", key="save"):
+        try:
+            store = pantry_store.Pantry()
+            pantry_id = st.session_state.get("pantry_id") or store.create()
+            count = store.add(pantry_id, [row for row in st.session_state.rows
+                                          if row.get("usda_id") is not None],
+                              st.session_state.bought)
+        except pantry_store.PantryError as error:
+            st.error(str(error))
+            return
+        st.session_state.pantry_id = pantry_id
+        st.query_params["pantry"] = pantry_id
+        st.success(f"Saved {count} items. This page's link is now your private pantry: "
+                   "bookmark it and keep it to yourself.")
+
+
+def show_plan(result) -> None:
+    now = today()
+    st.subheader("2. Check your plan")
+    details = [result.store, f"printed {result.printed_date:%b %d, %Y}" if result.printed_date
+               else None]
+    if any(details):
+        st.caption(" | ".join(md(part) for part in details if part))
+    bought = st.date_input("Purchase date", value=st.session_state.bought, max_value=now,
+                           help="Suggested from the receipt. Change it and every date updates.")
+    if bought != st.session_state.bought:
+        st.session_state.bought = bought
+        st.session_state.rows = plan.recompute_all(st.session_state.rows, bought, now)
+        st.session_state.pop("ics", None)
+    for problem in result.problems:
+        st.warning(problem)
+    (st.warning if result.stopped else st.info)(safe_text(result.summary))
+    if st.session_state.rows:
+        show_table(now)
+    skipped = plan.skipped_lines(result)
+    if skipped:
+        with st.expander(f"Not in the plan ({len(skipped)}): non-food and unreadable lines"):
+            for line in skipped:
+                st.markdown(f"- {md(line['raw'])}: {md(line['note'])}")
+    show_recalls(result)
+    show_reminders(now)
+    show_save()
+
+
+# --------------------------------------------------------------------------- my pantry
+
+def show_pantry_item(store, pantry_id: str, item: dict, now: date) -> None:
+    when = plan.as_date(item.get("use_by"))
+    if when is None:
+        status = "no date"
+    else:
+        left = (when - now).days
+        status = f"use by {day(when)} " + ("(today)" if left == 0 else f"({left} days)"
+                                           if left > 0 else "(past its date)")
+    text, used, thrown, opened, frozen = st.columns([5, 1, 1, 1, 1])
+    text.markdown(f"**{md(item.get('name'))}**, {item.get('place') or 'no place'}: {status}")
+    key = item["id"]
+    try:
+        if used.button("Used", key=f"used-{key}"):
+            store.update(pantry_id, key, {"status": "used"})
+            st.rerun()
+        if thrown.button("Threw out", key=f"thrown-{key}"):
+            store.update(pantry_id, key, {"status": "thrown"})
+            st.rerun()
+        if opened.button("Opened", key=f"opened-{key}", disabled=bool(item.get("opened"))):
+            store.update(pantry_id, key, plan.pantry_change(item, now, opened=True))
+            st.rerun()
+        if frozen.button("Freeze", key=f"freeze-{key}", disabled=item.get("place") == "freezer"):
+            store.update(pantry_id, key, plan.pantry_change(item, now, place="freezer"))
+            st.rerun()
+    except pantry_store.PantryError as error:
+        st.error(str(error))
+
+
+def show_pantry() -> None:
+    if not pantry_store.configured():
+        st.info("Saved pantries are not set up on this server yet.")
+        return
+    pantry_id = st.query_params.get("pantry") or st.session_state.get("pantry_id")
+    if not pantry_id:
+        st.info("Plan a receipt and choose **Save to my pantry**. You will get a private link "
+                "to come back to.")
+        return
+    try:
+        store = pantry_store.Pantry()
+        items = store.items(pantry_id)
+    except pantry_store.PantryError as error:
+        st.error(str(error))
+        return
+    if not items:
+        st.info("This pantry is empty, or the link is not right.")
+        return
+    st.markdown("Soonest first. Mark what you used or threw out; opening or freezing an item "
+                "updates its date.")
+    now = today()
+    for item in items:
+        show_pantry_item(store, pantry_id, item, now)
+
+
+# --------------------------------------------------------------------------- ask
+
+def show_chat() -> None:
+    st.caption('Ask things like "what should I cook tonight?" or "how long does cooked rice '
+               'keep?" Answers use USDA data and your current plan.')
+    history = st.session_state.setdefault("chat", [])
+    for turn in history:
+        with st.chat_message(turn["role"]):
+            st.markdown(safe_text(turn["content"]) if turn["role"] == "assistant"
+                        else md(turn["content"]))
+    question = st.chat_input("Ask about your food", max_chars=chat_agent.MAX_QUESTION)
+    if not question:
+        return
+    now = today()
+    if not budget.allows(now):
+        st.error(BUDGET_GONE)
+        return
+    with st.spinner("Checking USDA data..."):
+        try:
+            result = chat_agent.answer(question, st.session_state.get("rows", []), history,
+                                       today=now)
+            reply = result.text
+            budget.record(now, result.usage)
+        except ValueError as error:
+            reply = str(error)
+        except Exception:
+            log.exception("chat failed")
+            reply = "The AI service did not answer. Please try again in a minute."
+    history += [{"role": "user", "content": question}, {"role": "assistant", "content": reply}]
+    st.rerun()
+
+
+# --------------------------------------------------------------------------- page
+
+st.set_page_config(page_title="Fridge Agent", page_icon=":material/kitchen:", layout="wide")
+with st.sidebar:
+    st.markdown("### How it works")
+    st.markdown("- Storage times come only from USDA FoodKeeper data, never from AI memory.\n"
+                "- Nothing happens without your approval.\n"
+                "- Photos are not saved.")
+    st.progress(budget.share_used(today()), text="Today's demo budget used")
+    st.caption("Data: USDA FoodKeeper (version 128) and openFDA recalls. Built for MIT HODLHack.")
+
+st.title("Fridge Agent")
+st.markdown("Snap a grocery receipt. Fridge Agent tells you where to store each item and when "
+            "to use it by, using USDA data; checks for FDA recalls; and makes calendar "
+            "reminders once you approve them.")
+plan_tab, pantry_tab, ask_tab = st.tabs(["Plan a receipt", "My pantry", "Ask about your food"])
+with plan_tab:
+    st.subheader("1. Upload a receipt")
+    st.caption("Your photo is sent to MIT's Parley AI service to be read and is not saved by "
+               "this app. Long numbers such as card numbers are masked in the results.")
+    photo = st.file_uploader("Receipt photo", type=["jpg", "jpeg", "png", "webp"],
+                             help="JPG, PNG or WebP, up to 10 MB.")
+    if st.button("Read my receipt", type="primary", disabled=photo is None, key="read"):
+        read_receipt(photo)
+    if st.session_state.get("result") is not None:
+        show_plan(st.session_state.result)
+with pantry_tab:
+    show_pantry()
+with ask_tab:
+    show_chat()

@@ -1,0 +1,23 @@
+# Secrets: never commit these
+.streamlit/secrets.toml
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated files
+*.ics
+
+# Receipt photos are personal data: share them outside this public repo.
+# Dev and edge-case folders are ignored whole; held-out labels (labels.csv) may be committed.
+eval/dev/
+eval/edge/
+eval/**/*.[jJ][pP][gG]
+eval/**/*.[jJ][pP][eE][gG]
+eval/**/*.[pP][nN][gG]
+eval/**/*.[hH][eE][iI][cC]
+eval/**/*.[wW][eE][bB][pP]
