@@ -10,8 +10,10 @@ calendar file of reminders once you approve them.
 
 ## Set up
 
-You need Python 3.12 and Git. Clone the repo, make a virtual environment, install, and
-create your secrets file.
+You need Python 3.12 ([python.org](https://www.python.org/downloads/); on Windows tick
+"Add python.exe to PATH") and Git ([git-scm.com](https://git-scm.com/downloads)). Clone the
+repo, make a virtual environment, install, and create your secrets file. Problems?
+See [HANDOFF.md](HANDOFF.md), section 3.3.
 
 Windows (PowerShell). Clone into a short folder such as `C:\code`: Streamlit's package has
 deeply nested files that can pass Windows' 260-character path limit inside long folders.
@@ -99,3 +101,6 @@ Use the `.venv` Python (`.venv\Scripts\python.exe` on Windows, `.venv/bin/python
     eval/labels_template.csv      the label form for the held-out receipts
     eval/run_eval.py        scores the agent on the held-out receipts (free check; paid with --yes)
     docs/supabase.sql       tables for saved pantries (optional)
+    docs/templates/         eval report and red-team report templates
+    HANDOFF.md              status and every next step for the team (start here)
+    CLAUDE.md               rules for coding agents working in this repo
