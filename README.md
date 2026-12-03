@@ -4,6 +4,7 @@ Photograph a grocery receipt. The agent says where to store each item and when t
 by (from USDA FoodKeeper data, never from AI memory), checks food recalls, and gives you a
 calendar file of reminders once you approve them.
 
+- **Try it live:** https://fridge-agent-hodl.streamlit.app/
 - **Start here:** [HANDOFF.md](HANDOFF.md): where things stand and every next step
 - Plan and decisions: [docs/PLAN.md](docs/PLAN.md)
 
