@@ -96,4 +96,5 @@ Use the `.venv` Python (`.venv\Scripts\python.exe` on Windows, `.venv/bin/python
     data/foodkeeper.json    USDA FoodKeeper data, version 128
     data/foodkeeper_products.csv  every USDA food with its ID and times, for labeling
     eval/labels_template.csv      the label form for the held-out receipts
+    eval/run_eval.py        scores the agent on the held-out receipts (free check; paid with --yes)
     docs/supabase.sql       tables for saved pantries (optional)

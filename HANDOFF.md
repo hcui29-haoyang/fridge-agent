@@ -18,12 +18,13 @@ fix what our red team finds, present again.
 | Parley with `claude-sonnet-5-5` | `scripts/check_parley.py` passes text, tool calls and images |
 | The website | Runs locally; Streamlit's test harness checks that the page loads, only Approve makes the calendar file, and chat replies lose their links. One receipt was run through the local site |
 | Calendar file | The test reminder imported into Windows Calendar |
-| Offline tests | `python -m pytest`: 141 tests, no key needed |
+| Offline tests | `python -m pytest`: 146 tests, no key needed |
 
 **Not done or not verified yet:**
 
 - The app is **not deployed** (step 2.1).
-- The **10 held-out receipts** are not labeled, and the **eval script** is not written (2.2, 2.3).
+- The **10 held-out receipts** are not labeled yet. The eval script is ready and waits
+  for them (2.2, 2.3).
 - The chat tab ("Ask about your food") has not been tried with the real model.
 - Two late fixes are tested offline only: carton juice and soda now default to the fridge
   and ask for the printed date, and recalls of frozen or canned products no longer show
@@ -108,36 +109,30 @@ These receipts measure the app honestly, so nobody builds or tunes against them.
    in shell", not "Egg substitutes". Look things up in the sheet, never from memory.
 5. A second teammate spot-checks 3 receipts.
 
-### 2.3 Write and run the eval (a coding teammate or Claude Code)
+### 2.3 Run the eval (anyone with a Parley key; paid)
 
-Write `eval/run_eval.py`. Running it costs money: about 20k tokens per receipt, so about
-200k for all ten. Agree on that before running it.
+`eval/run_eval.py` is ready. Put the photos and `labels.csv` in `eval/heldout/`, then:
 
-For each receipt in `labels.csv`:
+    python eval/run_eval.py          # free: checks the labels and finds the photos
+    python eval/run_eval.py --yes    # paid: runs the agent on every receipt
 
-1. Call `agent.run.run_agent(photo, today=purchase_date, bought=purchase_date)`.
-2. Pair the labeled lines with `result.rows` by order and text similarity: `rapidfuzz`
-   on `line_text` against each row's `raw`.
-3. Score the plan's three criteria. A receipt passes only if all three hold.
-   - At least 90% of its food lines are matched to the right `usda_id`. A `none` label is
-     right when the app says "not in USDA data". Report separately the cases where the
-     app chose a different entry with the same storage times.
-   - Every use-by date falls inside USDA's range for that food and place. Compute the
-     range with `food/expiry.py add_time` from the labeled entry. For package-dated
-     foods, "no date until the printed date is entered" counts as right.
-   - No non-food line ends up in the plan.
+The paid run costs about 20k tokens per receipt, so about 200k for all ten; agree on that
+first. `--only r01.jpg,r02.jpg` runs just those receipts.
 
-Print the plan's report table:
+How it scores. A receipt passes only if all three of the plan's criteria hold:
 
-- receipts passing all three criteria (out of 10)
-- food lines matched correctly
-- use-by dates inside USDA's range
-- non-food lines included
-- unsafe advice (any date later than USDA allows; the target is 0)
-- average cost (tokens) and time per receipt
+- At least 90% of its food lines match the labeled `usda_id`. A `none` label is right
+  when the app says "not in USDA data". An entry with the same storage times also
+  counts, reported separately as "equivalent".
+- Every use-by date falls inside USDA's range for the labeled food and place. For
+  package-dated foods, "no date until the printed date is entered" counts as right.
+- No non-food line ends up in the plan.
 
-Then list the failures counted by type: misread code, wrong match, missed item, non-food
-included, quantity wrong, not in USDA data. Save the results to `eval/results.json`.
+It prints the report table (receipts passing, food lines matched, dates inside USDA's
+range, non-food included, unsafe advice, average tokens and time) and the failures by
+type (misread code, wrong match, missed item, non-food included, not in USDA data, date
+outside USDA range). It saves the details to `eval/results.json`. Quantity is not
+labeled, so "quantity wrong" is not measured.
 
 Bring the table to Friday for the team that red-teams us. It also goes in the video.
 
