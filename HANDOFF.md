@@ -3,6 +3,8 @@
 Updated Thursday 2026-12-03, early morning. Read this first. Setup and run commands are
 in [README.md](README.md); design decisions are in [docs/PLAN.md](docs/PLAN.md).
 
+**Live app: https://fridge-agent-hodl.streamlit.app/** (this is the URL for Canvas).
+
 **Deadlines:** the public app URL and a 2-minute video are due on Canvas **Thursday Dec 3,
 11:59pm** (aim for 11pm). **Friday Dec 4, 8am-4pm:** demo, red-team another team's app,
 fix what our red team finds, present again.
@@ -18,11 +20,11 @@ fix what our red team finds, present again.
 | Parley with `claude-sonnet-5-5` | `scripts/check_parley.py` passes text, tool calls and images |
 | The website | Runs locally; Streamlit's test harness checks that the page loads, only Approve makes the calendar file, and chat replies lose their links. One receipt was run through the local site |
 | Calendar file | The test reminder imported into Windows Calendar |
+| The deployed app | Opens for a stranger with no login; a receipt was read and its reminders approved on the live site from a phone |
 | Offline tests | `python -m pytest`: 146 tests, no key needed |
 
 **Not done or not verified yet:**
 
-- The app is **not deployed** (step 2.1).
 - The **10 held-out receipts** are not labeled yet. The eval script is ready and waits
   for them (2.2, 2.3).
 - The chat tab ("Ask about your food") has not been tried with the real model.
@@ -35,7 +37,11 @@ fix what our red team finds, present again.
 
 ## 2. Next steps, in order
 
-### 2.1 Deploy on Streamlit Community Cloud (the repo owner, Thursday)
+### 2.1 Deploy on Streamlit Community Cloud (done)
+
+**Done Thursday:** the app is live at https://fridge-agent-hodl.streamlit.app/. What is
+left: step 5 (add collaborators) and keeping it running through Friday. The steps stay
+here in case the app ever has to be recreated.
 
 The repo owner deploys; teammates become GitHub collaborators and change the app by
 pushing code. **Do not transfer the repo:** the app is tied to the owner's repo, and the
