@@ -86,3 +86,16 @@ def test_pantry_items_can_be_opened_or_frozen_later():
     opened = plan.pantry_change({**item, "usda_id": 455}, date(2026, 12, 5), opened=True)
     assert opened == {"place": "fridge", "opened": True, "opened_on": "2026-12-05",
                       "use_by": "2026-12-12"}
+
+
+def test_morning_check_splits_use_soon_and_past_date():
+    from datetime import date as _date
+    on = _date(2026, 12, 10)
+    items = [{"item": "chicken", "use_by": "2026-12-08"},     # past: throw out
+             {"name": "spinach", "use_by": _date(2026, 12, 10)},  # today
+             {"item": "milk", "use_by": "2026-12-13"},         # 3 days: still soon
+             {"item": "cheese", "use_by": "2026-12-20"},       # later: not listed
+             {"item": "salt", "use_by": None}]                  # no date: not listed
+    check = plan.morning_check(items, on)
+    assert [(e["name"], e["days_left"]) for e in check["soon"]] == [("spinach", 0), ("milk", 3)]
+    assert [(e["name"], e["days_left"]) for e in check["past"]] == [("chicken", -2)]

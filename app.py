@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -25,6 +25,7 @@ from storage import pantry as pantry_store
 from web import budget, plan
 
 MAX_UPLOAD_MB = 10
+MAX_PREVIEW_DAYS = 60
 BUDGET_GONE = "The demo budget is used up for today. Please try again tomorrow."
 log = logging.getLogger("fridge-agent")
 
@@ -81,6 +82,14 @@ def read_receipt(photo) -> None:
         st.session_state.pop(key, None)
 
 
+def start_over() -> None:
+    """Clear the photo, the plan, the reminders and the chat (the pantry link stays)."""
+    for key in ("result", "bought", "rows", "ics", "editor", "test_ics", "check_day", "chat"):
+        st.session_state.pop(key, None)
+    st.session_state.uploads = st.session_state.get("uploads", 0) + 1   # a fresh uploader
+    st.rerun()
+
+
 def show_table(now: date) -> None:
     st.markdown("Fix anything that looks wrong: rename an item, change where it is stored, "
                 "tick **Opened**, or type the date printed on milk or soda. Dates update at once.")
@@ -110,6 +119,42 @@ def show_table(now: date) -> None:
         st.rerun()
 
 
+def left_text(days: int) -> str:
+    if days == 0:
+        return "today"
+    if days == 1:
+        return "by tomorrow"
+    if days > 1:
+        return f"within {days} days"
+    return "1 day ago" if days == -1 else f"{-days} days ago"
+
+
+def show_check(items: list, on: date) -> None:
+    """The morning check: use within 3 days, and past date (throw out)."""
+    check = plan.morning_check(items, on)
+    soon, past = st.columns(2)
+    with soon:
+        st.markdown(f"**Use within {calendar_file.SOON_DAYS} days** ({len(check['soon'])})")
+        st.markdown("\n".join(f"- {md(entry['name'])}: use {left_text(entry['days_left'])} "
+                              f"({day(entry['use_by'])})" for entry in check["soon"])
+                    or "Nothing is due soon.")
+    with past:
+        st.markdown(f"**Past date: throw out** ({len(check['past'])})")
+        st.markdown("\n".join(f"- {md(entry['name'])}: use-by date was "
+                              f"{left_text(entry['days_left'])} ({day(entry['use_by'])})"
+                              for entry in check["past"])
+                    or "Nothing has passed its date.")
+
+
+def show_morning_check(now: date) -> None:
+    st.subheader("Your morning check")
+    st.caption("What Fridge Agent will tell you each morning. Pick a later day to preview it; "
+               "the calendar reminders below say the same thing on each day.")
+    on = st.date_input("Morning of", value=now, min_value=now,
+                       max_value=now + timedelta(days=MAX_PREVIEW_DAYS), key="check_day")
+    show_check(st.session_state.rows, on)
+
+
 def show_recalls(result) -> None:
     found = [(line, recall) for line in result.rows for recall in line.get("recalls", [])]
     if not found:
@@ -132,8 +177,10 @@ def show_reminders(now: date) -> None:
     else:
         st.markdown("\n".join(f"- {day(item['date'])}, 9:00 am: {md(item['title'])}"
                               for item in proposals))
-        st.caption("Each reminder also alerts you the day before. Nothing is sent anywhere: "
-                   "you get a calendar file to open on your phone.")
+        st.caption(f"Each reminder also alerts you {calendar_file.SOON_DAYS} days before and "
+                   "the day before, and the next morning a \"Past date, throw out\" reminder "
+                   "lists the same foods. Nothing is sent anywhere: you get a calendar file to "
+                   "open on your phone.")
         approve, cancel = st.columns(2)
         if approve.button("Approve reminders", type="primary", key="approve"):
             st.session_state.ics = calendar_file.build_calendar(proposals)
@@ -192,6 +239,7 @@ def show_plan(result) -> None:
     (st.warning if result.stopped else st.info)(safe_text(result.summary))
     if st.session_state.rows:
         show_table(now)
+        show_morning_check(now)
     skipped = plan.skipped_lines(result)
     if skipped:
         with st.expander(f"Not in the plan ({len(skipped)}): non-food and unreadable lines"):
@@ -250,9 +298,12 @@ def show_pantry() -> None:
     if not items:
         st.info("This pantry is empty, or the link is not right.")
         return
+    now = today()
+    st.subheader("This morning")
+    show_check(items, now)
+    st.subheader("Everything in your pantry")
     st.markdown("Soonest first. Mark what you used or threw out; opening or freezing an item "
                 "updates its date.")
-    now = today()
     for item in items:
         show_pantry_item(store, pantry_id, item, now)
 
@@ -310,9 +361,15 @@ with plan_tab:
     st.caption("Your photo is sent to MIT's Parley AI service to be read and is not saved by "
                "this app. Long numbers such as card numbers are masked in the results.")
     photo = st.file_uploader("Receipt photo", type=["jpg", "jpeg", "png", "webp"],
-                             help="JPG, PNG or WebP, up to 10 MB.")
-    if st.button("Read my receipt", type="primary", disabled=photo is None, key="read"):
+                             help="JPG, PNG or WebP, up to 10 MB.",
+                             key=f"photo-{st.session_state.get('uploads', 0)}")
+    read, restart = st.columns([1, 4])
+    if read.button("Read my receipt", type="primary", disabled=photo is None, key="read"):
         read_receipt(photo)
+    if restart.button("Start over", key="start_over",
+                      disabled=photo is None and st.session_state.get("result") is None
+                      and not st.session_state.get("chat")):
+        start_over()
     if st.session_state.get("result") is not None:
         show_plan(st.session_state.result)
 with pantry_tab:

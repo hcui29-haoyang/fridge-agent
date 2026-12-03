@@ -5,9 +5,10 @@ Two steps, so nothing is written before the user approves:
   2. build_calendar(reminders)       -> .ics bytes. Only the Approve button calls this;
      the model gets no tool that writes the file.
 
-One event per use-by date at 9:00, titled "Use soon: chicken, spinach", with an alert
-at 9:00 and another one day before. Times are "floating" (no time zone), so 9:00 means
-9:00 wherever the phone is.
+One event per use-by date at 9:00, titled "Use soon: chicken, spinach", with alerts
+three days before, one day before and on the day. The next morning a second event,
+"Past date, throw out: chicken, spinach", says to throw out whatever was not used.
+Times are "floating" (no time zone), so 9:00 means 9:00 wherever the phone is.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from icalendar import Alarm, Calendar, Event
 
 REMINDER_HOUR = 9
+SOON_DAYS = 3               # the first alert: "use within 3 days"
 NAMES_IN_TITLE = 4          # "Use soon: a, b, c, d +2 more"
 MAX_NAME_CHARS = 40
 MAX_TITLE_CHARS = 120
@@ -39,9 +41,9 @@ def as_date(value) -> date:
     return date.fromisoformat(str(value))
 
 
-def title_for(names: list[str]) -> str:
+def title_for(names: list[str], prefix: str = "Use soon") -> str:
     shown = names[:NAMES_IN_TITLE]
-    title = "Use soon: " + ", ".join(shown)
+    title = f"{prefix}: " + ", ".join(shown)
     if len(names) > len(shown):
         title += f" +{len(names) - len(shown)} more"
     return title
@@ -110,12 +112,23 @@ def build_calendar(reminders, now: datetime | None = None, hour: int = REMINDER_
         description = (f"Use by {day:%A, %B} {day.day}: {listed}.\n"
                        "Dates are the short end of USDA FoodKeeper storage times. "
                        "When in doubt, throw it out.")
+        alerts = [(timedelta(0), f"Use today: {listed}"),
+                  (timedelta(days=1), f"Use by tomorrow: {listed}")]
+        if day - timedelta(days=SOON_DAYS) > stamp.date():       # skip alerts already past
+            alerts.append((timedelta(days=SOON_DAYS), f"Use within {SOON_DAYS} days: {listed}"))
         digest = hashlib.sha1(f"{day}|{title}|{'|'.join(names)}".encode("utf-8")).hexdigest()[:16]
         cal.add_component(_event(
             title, description, datetime.combine(day, time(hour)),
             f"{day:%Y%m%d}-{digest}@fridge-agent", stamp,
-            [(timedelta(0), f"Use today: {listed}"),
-             (timedelta(days=1), f"Use by tomorrow: {listed}")]))
+            alerts))
+        after = day + timedelta(days=1)
+        cal.add_component(_event(
+            title_for(names or ["food"], "Past date, throw out")[:MAX_TITLE_CHARS],
+            f"These passed their use-by date on {day:%A, %B} {day.day}: {listed}.\n"
+            "If any are still in your fridge or pantry, throw them out. "
+            "When in doubt, throw it out.",
+            datetime.combine(after, time(hour)), f"{after:%Y%m%d}-out-{digest}@fridge-agent",
+            stamp, [(timedelta(0), f"Throw out: {listed}")]))
     return cal.to_ical()
 
 

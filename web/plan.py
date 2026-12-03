@@ -148,3 +148,22 @@ def pantry_change(item: dict, today: date, *, opened: bool = False,
     return {"place": place, "opened": is_open,
             "opened_on": opened_on.isoformat() if opened_on else None,
             "use_by": when.isoformat() if when else None}
+
+
+def morning_check(items: list, on: date) -> dict:
+    """What a morning check on day `on` says: foods to use within SOON_DAYS days and foods
+    past their date, soonest first. items: dicts with "item" or "name" and "use_by"."""
+    soon, past = [], []
+    for row in items:
+        when = as_date(row.get("use_by"))
+        if when is None:
+            continue
+        name = row.get("item") or row.get("name") or "item"
+        left = (when - on).days
+        if left < 0:
+            past.append({"name": name, "use_by": when, "days_left": left})
+        elif left <= calendar_file.SOON_DAYS:
+            soon.append({"name": name, "use_by": when, "days_left": left})
+    def key(entry):
+        return entry["use_by"], entry["name"]
+    return {"soon": sorted(soon, key=key), "past": sorted(past, key=key)}

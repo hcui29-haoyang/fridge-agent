@@ -2,7 +2,7 @@
 
 import io
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -73,3 +73,31 @@ def test_chat_answers_are_shown_without_links(monkeypatch):
     assert page.session_state["chat"][-1]["content"].startswith("See [this]")
     shown = " ".join(element.value for element in page.markdown)
     assert "evil.example" not in shown and "See this now" in shown
+
+
+def test_the_morning_check_previews_a_later_day():
+    page = app(planned_result()).run()
+    assert not page.exception
+    shown = " ".join(element.value for element in page.markdown)
+    assert "Use within 3 days" in shown and "Past date: throw out" in shown
+    later = TODAY + timedelta(days=5)          # raw chicken keeps 1-2 days: past by then
+    page.date_input(key="check_day").set_value(later).run()
+    assert not page.exception
+    check = plan.morning_check(page.session_state["rows"], later)
+    assert any("chicken" in entry["name"] for entry in check["past"])
+    shown = " ".join(element.value for element in page.markdown)
+    assert "use-by date was" in shown
+
+
+def test_start_over_clears_the_plan_and_the_chat():
+    page = app(planned_result())
+    page.session_state["chat"] = [{"role": "user", "content": "hi"},
+                                  {"role": "assistant", "content": "hello"}]
+    page.run()
+    page.button(key="approve").click().run()
+    page.button(key="start_over").click().run()
+    assert not page.exception
+    for key in ("result", "rows", "ics"):
+        assert key not in page.session_state
+    assert page.session_state["chat"] == []
+    assert page.button(key="read").disabled
