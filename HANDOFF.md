@@ -27,8 +27,8 @@ fix what our red team finds, present again.
 5. **Your own Parley key** is needed only to read receipts on your own computer or to run
    the paid scripts. Get it at parley.mit.edu > Parley API, and put it only in your own
    `.streamlit/secrets.toml`. Never send it to anyone.
-6. **Receipts for testing:** use your own receipts (cover card numbers first). The repo
-   owner also has sample receipts kept outside GitHub; ask privately.
+6. **Receipts for testing:** photograph your own grocery receipts (cover card numbers
+   first), or use sample receipt images from the web. Never put receipt photos in GitHub.
 7. Read sections 1 and 2, then take your tasks from the timeline in 2.0.
 
 ## 1. Where things stand
@@ -47,8 +47,8 @@ fix what our red team finds, present again.
 
 **Not done or not verified yet** (each one is a task below):
 
-- The **10 held-out receipts** are not labeled, so there are no eval numbers yet (2.2,
-  2.3). The eval script is ready.
+- The **10 held-out receipt photos** have not been collected yet, so nothing is labeled
+  and there are no eval numbers (2.2, 2.3). The eval script is ready.
 - The chat tab ("Ask about your food") has not been tried with the real model (2.4).
 - Two late fixes are tested offline only (2.4): carton juice and soda now default to the
   fridge and ask for the printed date, and recalls of frozen or canned products no
@@ -68,6 +68,7 @@ Person 3 website, Person 4 eval and story. Agree on them in the team chat, and p
 | Thursday, by | Task | Suggested owner | Section |
 |---|---|---|---|
 | now | Add collaborators; everyone does section 0 | repo owner; everyone | 0 |
+| 11am | Collect 10 receipt photos: everyone sends Person 4 two or three of their own | everyone | 2.2 |
 | 1pm | Label the 10 held-out receipts; a second person spot-checks 3 | Person 4 + one checker | 2.2 |
 | 3pm | Red-team our live app, including the checks nobody has done yet; log the findings | Persons 2 and 4 | 2.4 |
 | 4pm | Fix what broke, push, recheck live | Persons 1 and 3 | 3 |
@@ -114,16 +115,25 @@ APP_TIMEZONE = "America/New_York"
 DAILY_TOKEN_BUDGET = "1500000"
 ```
 
-### 2.2 Label the 10 held-out receipts (no coding, about an hour)
+### 2.2 Collect and label the 10 held-out receipts (no coding, about an hour and a half)
 
-These receipts measure the app honestly, so nobody builds or tunes against them.
+These receipts measure the app honestly, so nobody builds or tunes against them, and
+nobody runs them through the app before the eval.
 
-1. **Photos stay out of GitHub:** this repo is public and receipts are personal. Keep them
-   in a private shared folder. To run the eval, put copies in `eval/heldout/` on your own
-   computer; git ignores images there. Name them `r01.jpg`, `r02.jpg` and so on.
-2. Copy [eval/labels_template.csv](eval/labels_template.csv) to
+1. **Collect 10 photos.** No held-out receipts exist yet; they come from the team.
+   - Everyone photographs two or three of their own recent grocery receipts, from
+     several stores if possible.
+   - Take the photo flat, in good light, with the whole receipt in the frame.
+   - Cover card numbers and loyalty IDs before taking the photo.
+   - If the team is short, sample receipt images from the web work too. Do not use the
+     5 sample receipts used while building the app.
+   - Send the photos to Person 4 privately: a private shared folder or a direct message.
+2. **Photos stay out of GitHub:** this repo is public and receipts are personal. To run the
+   eval, put copies in `eval/heldout/` on your own computer; git ignores images there.
+   Name them `r01.jpg`, `r02.jpg` and so on.
+3. Copy [eval/labels_template.csv](eval/labels_template.csv) to
    `eval/heldout/labels.csv` and delete the four example rows.
-3. Add **one row per purchased item line**, in the order printed. Skip totals, tax,
+4. Add **one row per purchased item line**, in the order printed. Skip totals, tax,
    payment and coupon lines.
 
    | Column | What to write |
@@ -137,13 +147,13 @@ These receipts measure the app honestly, so nobody builds or tunes against them.
    | `place` | for food: `fridge`, `pantry` or `freezer`, where it should be kept |
    | `notes` | anything odd: "brand only", "blurry", "two entries could fit" |
 
-4. **Finding the `usda_id`:** open `data/foodkeeper_products.csv` in Excel or Google
+5. **Finding the `usda_id`:** open `data/foodkeeper_products.csv` in Excel or Google
    Sheets and search for the food. Pick the entry that fits the product as sold: "Eggs,
    in shell", not "Egg substitutes". Look things up in the sheet, never from memory.
-5. A second teammate spot-checks 3 receipts.
-6. Run `python eval/run_eval.py` (free). It checks the file and finds the photos; fix
-   anything it lists. Commit `labels.csv` (never the photos) and push it, so whoever runs
-   the eval has it.
+6. A second teammate spot-checks 3 receipts.
+7. Run `python eval/run_eval.py` (free). It checks the file and finds the photos; fix
+   anything it lists. Commit `labels.csv` (never the photos) and push it, then share the
+   photos privately with whoever runs the eval.
 
 ### 2.3 Run the eval (anyone with a Parley key; paid)
 
