@@ -1,5 +1,7 @@
-# Secrets: never commit these
+# Secrets: never commit these (editor backups such as secrets.toml.save hold the key too)
 .streamlit/secrets.toml
+.streamlit/secrets.toml.*
+!.streamlit/secrets.toml.example
 .env
 .env.*
 

@@ -136,3 +136,12 @@ def test_days_left_and_range_text():
     assert expiry.range_text({"min": 1, "max": 1, "unit": "weeks"}) == "1 week"
     assert expiry.range_text(HONEY["pantry"]) == "indefinitely"
     assert expiry.range_text(None) == "no USDA time"
+
+
+def test_usda_tips_pick_the_default_place():
+    from food import foodkeeper
+    by_label = {p["label"]: p for p in foodkeeper.load_products()}
+    assert expiry.default_place(by_label["Potatoes"]) == "pantry"     # "recommended storage method"
+    assert expiry.default_place(by_label["Taro"]) == "pantry"         # "Refrigeration not recommended"
+    assert expiry.default_place(by_label["Broccoli and broccoli raab (rapini)"]) == "fridge"
+    assert expiry.storage_places(by_label["Potatoes"])[-1] == "freezer"

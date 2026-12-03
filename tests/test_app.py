@@ -129,3 +129,46 @@ def test_receipt_text_in_the_agent_panel_is_escaped():
     assert not page.exception
     shown = " ".join(element.value for element in page.markdown)
     assert "](https://evil.example)" not in shown
+
+
+def test_the_sample_round_trips_and_replays_with_todays_dates(tmp_path, monkeypatch):
+    from datetime import date as _date
+    from web import sample
+    result = planned_result()
+    path = sample.save(result, _date(2026, 12, 1), tmp_path / "sample.json")
+    loaded, recorded_on = sample.load(path)
+    assert recorded_on == _date(2026, 12, 1)
+    assert loaded.rows == json.loads(json.dumps(result.rows, default=str))
+    assert loaded.bought == result.bought and loaded.store == "Corner Market"
+    monkeypatch.setattr(sample, "SAMPLE_PATH", path)
+    page = app().run()
+    page.button(key="sample").click().run()
+    assert not page.exception
+    assert page.session_state["sample_from"] == _date(2026, 12, 1)
+    assert page.session_state["bought"] == TODAY
+    assert "ics" not in page.session_state
+    shown = " ".join(element.value for element in page.info)
+    assert "sample receipt" in shown
+
+
+def test_no_sample_button_without_a_recording(tmp_path, monkeypatch):
+    from web import sample
+    monkeypatch.setattr(sample, "SAMPLE_PATH", tmp_path / "missing.json")
+    page = app().run()
+    assert not page.exception
+    assert not [button for button in page.button if button.key == "sample"]
+    assert sample.load(tmp_path / "missing.json") is None
+
+
+def test_the_recorded_sample_uses_current_places_and_dates():
+    from web import sample
+    loaded = sample.load()
+    assert loaded is not None, "data/sample_result.json should be committed"
+    page = app().run()
+    page.button(key="sample").click().run()
+    assert not page.exception
+    rows = {row["item"]: row for row in page.session_state["rows"]}
+    potatoes = next(row for name, row in rows.items() if "potato" in name)
+    assert potatoes["place"] == "pantry"
+    assert all(row["use_by"] is None or row["use_by"] >= TODAY.isoformat()
+               for row in rows.values())

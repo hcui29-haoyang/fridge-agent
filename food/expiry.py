@@ -71,15 +71,29 @@ def has_time(storage: dict | None) -> bool:
             or storage.get("min") is not None or storage.get("max") is not None)
 
 
+def _tip_rank(product: dict, place: str) -> int:
+    """USDA's own tip can name the best place: 0 when it calls this place "the recommended
+    storage method" (whole potatoes: pantry), 2 when it says this place is "not
+    recommended" (taro: fridge), 1 otherwise."""
+    tip = str((product.get("tips") or {}).get(place) or "").lower()
+    if "not recommended" in tip:
+        return 2
+    return 0 if "recommended storage method" in tip else 1
+
+
 def storage_places(product: dict) -> list[str]:
     """The places USDA gives guidance for, default first: fridge, then pantry, where USDA
     lists an unopened time; then fridge or pantry where it lists only an after-opening
-    time (soda, carton orange juice); the freezer last, since freezing is a choice."""
+    time (soda, carton orange juice); the freezer last, since freezing is a choice.
+    Within each group, USDA's tips come first: a place it recommends moves ahead, a place
+    it says is not recommended moves behind (a stable sort keeps fridge before pantry)."""
     unopened = [place for place in ("fridge", "pantry") if has_time(product.get(place))]
     opened_only = [place for place in ("fridge", "pantry")
                    if place not in unopened and has_time(product.get(f"{place}_opened"))]
     freezer = ["freezer"] if has_time(product.get("freezer")) else []
-    return unopened + opened_only + freezer
+    def by_tip(places):
+        return sorted(places, key=lambda place: _tip_rank(product, place))
+    return by_tip(unopened) + by_tip(opened_only) + freezer
 
 
 def goes_by_package(product: dict, place: str) -> bool:

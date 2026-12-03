@@ -22,7 +22,7 @@ from agent import llm
 from agent.run import run_agent
 from food import calendar_file, expiry, recalls
 from storage import pantry as pantry_store
-from web import budget, plan
+from web import budget, plan, sample
 
 MAX_UPLOAD_MB = 10
 MAX_PREVIEW_DAYS = 60
@@ -75,17 +75,39 @@ def read_receipt(photo) -> None:
             st.error("The AI service did not answer. Please try again in a minute.")
             return
     budget.record(now, result.usage)
+    show_result(result, result.bought, now, sample_from=None)
+
+
+def show_result(result, bought: date, now: date, sample_from: date | None) -> None:
+    """Put a run on the page: a fresh plan, no approved reminders yet. For the recorded
+    sample, storage places are recomputed with today's rules too (the code picked them,
+    never the AI), so a fix to the rules shows up without recording again."""
     st.session_state.result = result
-    st.session_state.bought = result.bought
-    st.session_state.rows = plan.recompute_all(plan.rows_from_result(result), result.bought, now)
-    for key in ("ics", "editor", "test_ics"):
+    st.session_state.bought = bought
+    st.session_state.sample_from = sample_from
+    rows = plan.rows_from_result(result)
+    if sample_from:
+        rows = [dict(row, place=None) for row in rows]
+    st.session_state.rows = plan.recompute_all(rows, bought, now)
+    for key in ("ics", "editor", "test_ics", "check_day", "raw_log"):
         st.session_state.pop(key, None)
+
+
+def try_sample() -> None:
+    """The recorded sample run, with dates recomputed from today. No AI call, no cost."""
+    loaded = sample.load()
+    if loaded is None:
+        st.error("The sample receipt is not available right now.")
+        return
+    result, recorded_on = loaded
+    now = today()
+    show_result(result, now, now, sample_from=recorded_on)
 
 
 def start_over() -> None:
     """Clear the photo, the plan, the reminders and the chat (the pantry link stays)."""
     for key in ("result", "bought", "rows", "ics", "editor", "test_ics", "check_day", "chat",
-                "raw_log"):
+                "raw_log", "sample_from"):
         st.session_state.pop(key, None)
     st.session_state.uploads = st.session_state.get("uploads", 0) + 1   # a fresh uploader
     st.rerun()
@@ -180,6 +202,9 @@ def show_agent_steps(result) -> None:
         st.caption("The AI reads the receipt and decides which tools to call. The tools look "
                    "up USDA FoodKeeper data, compute dates in code and check openFDA. No "
                    "storage time comes from the AI's memory.")
+        if st.session_state.get("sample_from"):
+            st.caption("These steps are from the recorded run. The table below recomputes "
+                       "dates from today and places with the current rules.")
         for number, step in enumerate(steps, 1):
             took = f" · {step['seconds']:.1f} s" if step.get("seconds") else ""
             st.markdown(f"**{number}. {md(step['title'])}** · *{md(step['by'])}*{took}")
@@ -257,6 +282,11 @@ def show_save() -> None:
 def show_plan(result) -> None:
     now = today()
     st.subheader("2. Check your plan")
+    recorded = st.session_state.get("sample_from")
+    if recorded:
+        st.info(f"This is the sample receipt, a grocery receipt from the web that the agent "
+                f"read on {day(recorded)}. It is replayed with no AI call, and every date is "
+                "recomputed as if you bought the food today.", icon=":material/receipt_long:")
     details = [result.store, f"printed {result.printed_date:%b %d, %Y}" if result.printed_date
                else None]
     if any(details):
@@ -379,17 +409,27 @@ def show_chat() -> None:
 
 st.set_page_config(page_title="Fridge Agent", page_icon=":material/kitchen:", layout="wide")
 with st.sidebar:
-    st.markdown("### How it works")
-    st.markdown("- Storage times come only from USDA FoodKeeper data, never from AI memory.\n"
-                "- Nothing happens without your approval.\n"
-                "- Photos are not saved.")
+    st.markdown("### Why you can trust it")
+    st.markdown("- :material/verified: Storage times come only from USDA FoodKeeper data, "
+                "never from AI memory.\n"
+                "- :material/front_hand: Nothing happens without your approval.\n"
+                "- :material/lock: Photos are not saved.")
     st.progress(budget.share_used(today()), text="Today's demo budget used")
     st.caption("Data: USDA FoodKeeper (version 128) and openFDA recalls. Built for MIT HODLHack.")
 
 st.title("Fridge Agent")
-st.markdown("Snap a grocery receipt. Fridge Agent tells you where to store each item and when "
-            "to use it by, using USDA data; checks for FDA recalls; and makes calendar "
-            "reminders once you approve them.")
+st.markdown("#### One receipt photo: where to keep each food, when to eat it, and a reminder "
+            "before it goes bad.")
+STEPS = [(":material/photo_camera:", "Snap your receipt",
+          "The AI reads it, abbreviations and all."),
+         (":material/kitchen:", "Check the plan",
+          "Fridge, pantry or freezer, with use-by dates from USDA data."),
+         (":material/notifications_active:", "Approve reminders",
+          "3 days before, the day before, and \"throw it out\" after.")]
+for column, (icon, title, text) in zip(st.columns(3), STEPS):
+    with column.container(border=True):
+        st.markdown(f"{icon} **{title}**")
+        st.caption(text)
 plan_tab, pantry_tab, ask_tab = st.tabs(["Plan a receipt", "My pantry", "Ask about your food"])
 with plan_tab:
     st.subheader("1. Upload a receipt")
@@ -398,12 +438,21 @@ with plan_tab:
     photo = st.file_uploader("Receipt photo", type=["jpg", "jpeg", "png", "webp"],
                              help="JPG, PNG or WebP, up to 10 MB.",
                              key=f"photo-{st.session_state.get('uploads', 0)}")
-    read, restart = st.columns([1, 4])
-    if read.button("Read my receipt", type="primary", disabled=photo is None, key="read"):
+    with st.container(horizontal=True):
+        clicked_read = st.button("Read my receipt", type="primary", disabled=photo is None,
+                                 key="read")
+        clicked_sample = sample.available() and st.button(
+            "Try a sample receipt", key="sample", icon=":material/receipt_long:",
+            help="No receipt handy? See a full plan from a real receipt the agent already read.")
+        clicked_restart = st.button(
+            "Start over", key="start_over", icon=":material/restart_alt:",
+            disabled=photo is None and st.session_state.get("result") is None
+            and not st.session_state.get("chat"))
+    if clicked_read:
         read_receipt(photo)
-    if restart.button("Start over", key="start_over",
-                      disabled=photo is None and st.session_state.get("result") is None
-                      and not st.session_state.get("chat")):
+    if clicked_sample:
+        try_sample()
+    if clicked_restart:
         start_over()
     if st.session_state.get("result") is not None:
         show_plan(st.session_state.result)

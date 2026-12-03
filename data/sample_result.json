@@ -1,0 +1,708 @@
+{
+ "rows": [
+  {
+   "line": 0,
+   "raw": "ZUCHINNI GREEN",
+   "qty": 1,
+   "price": 4.66,
+   "is_food": true,
+   "name": "zucchini",
+   "usda_id": 547,
+   "usda_match": "Zucchini, fresh, whole",
+   "confidence": 1.0,
+   "place": "fridge",
+   "opened": false,
+   "use_by": "2026-12-10",
+   "days_left": 7,
+   "usda_times": {
+    "fridge": "1 week",
+    "freezer": "10 months"
+   },
+   "tips": "",
+   "note": "",
+   "alternatives": [
+    {
+     "usda_id": 302,
+     "label": "Squash, summer and zucchini"
+    }
+   ],
+   "recalls": []
+  },
+  {
+   "line": 1,
+   "raw": "BANANA CAVENDISH",
+   "qty": 1,
+   "price": 1.32,
+   "is_food": true,
+   "name": "bananas",
+   "usda_id": 251,
+   "usda_match": "Bananas",
+   "confidence": 1.0,
+   "place": "fridge",
+   "opened": false,
+   "use_by": "2026-12-06",
+   "days_left": 3,
+   "usda_times": {
+    "pantry": "until ripe",
+    "fridge": "3 days",
+    "freezer": "2-3 months"
+   },
+   "tips": "Timeline for refrigerator applies to ripe fruit; skin will blacken.",
+   "note": "",
+   "alternatives": [
+    {
+     "usda_id": 205,
+     "label": "Cream pies, banana cream, coconut cream, butterscotch"
+    },
+    {
+     "usda_id": 451,
+     "label": "Muffin, homemade - including bran, blueberry, banana, corn, chocolate chip"
+    }
+   ],
+   "recalls": []
+  },
+  {
+   "line": 2,
+   "raw": "SPECIAL",
+   "qty": 1,
+   "price": 0.99,
+   "is_food": true,
+   "note": "could not read this line"
+  },
+  {
+   "line": 3,
+   "raw": "SPECIAL",
+   "qty": 1,
+   "price": 1.5,
+   "is_food": true,
+   "note": "could not read this line"
+  },
+  {
+   "line": 4,
+   "raw": "POTATOES BRUSHED",
+   "qty": 1,
+   "price": 3.97,
+   "is_food": true,
+   "name": "potatoes",
+   "usda_id": 297,
+   "usda_match": "Potatoes",
+   "confidence": 1.0,
+   "place": "fridge",
+   "opened": false,
+   "use_by": "2026-12-10",
+   "days_left": 7,
+   "usda_times": {
+    "pantry": "1-2 months",
+    "fridge": "1-2 weeks",
+    "freezer": "10-12 months"
+   },
+   "tips": "The United States Potato Board notes refrigeration can cause potatoes to darken during cooking and to develop an unpleasantly sweet taste.",
+   "note": "",
+   "alternatives": [
+    {
+     "usda_id": 393,
+     "label": "Potatoes, instant"
+    },
+    {
+     "usda_id": 392,
+     "label": "Potato chips"
+    }
+   ],
+   "recalls": []
+  },
+  {
+   "line": 5,
+   "raw": "BROCCOLI",
+   "qty": 1,
+   "price": 4.84,
+   "is_food": true,
+   "name": "broccoli",
+   "usda_id": 276,
+   "usda_match": "Broccoli and broccoli raab (rapini)",
+   "confidence": 0.91,
+   "place": "fridge",
+   "opened": false,
+   "use_by": "2026-12-06",
+   "days_left": 3,
+   "usda_times": {
+    "fridge": "3-5 days",
+    "freezer": "10-12 months"
+   },
+   "tips": "",
+   "note": "",
+   "alternatives": [],
+   "recalls": [
+    {
+     "product": "Todd's Seeds Salad Sprouting Mixture - Broccoli, Mustard, Alfalfa and Cabbage, packaged in heat-sealed resealable bags in the following sizes: 1/4 lb., 1/2 lb.,",
+     "reason": "Products contain alfalfa seed recalled by the supplier and may be contaminated with E. coli and/or Salmonella (downstream recall)",
+     "firm": "TODD'S SEEDS LLC",
+     "reported": "2026-10-07",
+     "class": "Class I",
+     "recall_number": "H-1407-2026"
+    },
+    {
+     "product": "EDEN BROTHERS Broccoli Seeds - Calabrese. Sold in packets, Net Wt. 1oz pouches, UPC SVBRO111 -qb2 & 1 Pound pouches UPC SVBRO111 -qb4.",
+     "reason": "Salmonella",
+     "firm": "EDEN BROTHERS",
+     "reported": "2026-11-04",
+     "class": "Class I",
+     "recall_number": "H-0177-2027"
+    },
+    {
+     "product": "Heirloom Homegrown Green Sprouting Calabrese Broccoli Sprouts Seed. Net wt. 8oz ASIN #B09P49WHHP, UPC 8 50056 62744 3. EAK Distribution LLC 5830 E. 2nd St. PMB ",
+     "reason": "Salmonella.",
+     "firm": "EAK Distribution LLC",
+     "reported": "2026-10-28",
+     "class": "Class I",
+     "recall_number": "H-0174-2027"
+    }
+   ]
+  },
+  {
+   "line": 6,
+   "raw": "BRUSSEL SPROUTS",
+   "qty": 1,
+   "price": 5.15,
+   "is_food": true,
+   "name": "brussels sprouts",
+   "usda_id": 277,
+   "usda_match": "Brussels sprouts",
+   "confidence": 1.0,
+   "place": "fridge",
+   "opened": false,
+   "use_by": "2026-12-06",
+   "days_left": 3,
+   "usda_times": {
+    "fridge": "3-5 days",
+    "freezer": "10-12 months"
+   },
+   "tips": "",
+   "note": "",
+   "alternatives": [
+    {
+     "usda_id": 679,
+     "label": "Mung bean, sprouts"
+    },
+    {
+     "usda_id": 549,
+     "label": "Bean sprouts"
+    }
+   ],
+   "recalls": []
+  },
+  {
+   "line": 7,
+   "raw": "SPECIAL",
+   "qty": 1,
+   "price": 0.99,
+   "is_food": true,
+   "note": "could not read this line"
+  },
+  {
+   "line": 8,
+   "raw": "GRAPES GREEN",
+   "qty": 1,
+   "price": 7.03,
+   "is_food": true,
+   "name": "green grapes",
+   "usda_id": 261,
+   "usda_match": "Grapes",
+   "confidence": 0.78,
+   "place": "fridge",
+   "opened": false,
+   "use_by": "2026-12-10",
+   "days_left": 7,
+   "usda_times": {
+    "pantry": "1 day",
+    "fridge": "1 week",
+    "freezer": "1 month"
+   },
+   "tips": "",
+   "note": "",
+   "alternatives": [],
+   "recalls": []
+  },
+  {
+   "line": 9,
+   "raw": "PEAS SNOW",
+   "qty": 1,
+   "price": 3.27,
+   "is_food": true,
+   "name": "snow peas",
+   "usda_id": 273,
+   "usda_match": "Beans and peas, green, fava, lima, soybean, wax, snow, sugar snap",
+   "confidence": 0.92,
+   "place": "fridge",
+   "opened": false,
+   "use_by": "2026-12-06",
+   "days_left": 3,
+   "usda_times": {
+    "fridge": "3-5 days",
+    "freezer": "8 months"
+   },
+   "tips": "",
+   "note": "",
+   "alternatives": [
+    {
+     "usda_id": 337,
+     "label": "Peas, dried split"
+    },
+    {
+     "usda_id": 372,
+     "label": "Canned goods, low acid (such as meat, poultry, fish, gravy, stew, soups, beans, carrots, corn, pasta, peas, potatoes, spinach)"
+    }
+   ],
+   "recalls": []
+  },
+  {
+   "line": 10,
+   "raw": "TOMATOES GRAPE",
+   "qty": 1,
+   "price": 2.99,
+   "is_food": true,
+   "name": "grape tomatoes",
+   "usda_id": 600,
+   "usda_match": "Cherry tomatoes",
+   "confidence": null,
+   "place": "fridge",
+   "opened": false,
+   "use_by": "2026-12-08",
+   "days_left": 5,
+   "usda_times": {
+    "pantry": "10 days",
+    "fridge": "5 days"
+   },
+   "tips": "",
+   "note": "",
+   "alternatives": [
+    {
+     "usda_id": 306,
+     "label": "Tomatoes"
+    },
+    {
+     "usda_id": 501,
+     "label": "Tomato paste"
+    }
+   ],
+   "recalls": []
+  },
+  {
+   "line": 11,
+   "raw": "LETTUCE ICEBERG",
+   "qty": 1,
+   "price": 2.49,
+   "is_food": true,
+   "name": "iceberg lettuce",
+   "usda_id": 290,
+   "usda_match": "Lettuce, iceberg, romaine",
+   "confidence": 0.97,
+   "place": "fridge",
+   "opened": false,
+   "use_by": "2026-12-10",
+   "days_left": 7,
+   "usda_times": {
+    "fridge": "1-2 weeks",
+    "freezer": "not recommended"
+   },
+   "tips": "",
+   "note": "",
+   "alternatives": [
+    {
+     "usda_id": 291,
+     "label": "Lettuce, leaf, spinach"
+    },
+    {
+     "usda_id": 415,
+     "label": "Bagged greens, leaf, spinach, lettuce, etc."
+    }
+   ],
+   "recalls": []
+  }
+ ],
+ "summary": "**Use first (fridge):**\n- Broccoli, Brussels sprouts and snow peas: by 12/06 (USDA says 3–5 days).\n- Bananas: by 12/06. USDA's 3 days applies to ripe fruit in the fridge.\n- Grape tomatoes: by 12/08. I used USDA's cherry tomatoes entry, which gives 5 days in the fridge.\n- Zucchini, potatoes, green grapes and iceberg lettuce: by 12/10.\n\n**Possible recall:** The broccoli line matched three FDA recalls (Class I, Salmonella or E. coli). They cover broccoli sprouting seeds and sprout mixes, not fresh broccoli, so it's probably not your product. Compare the brand and lot on the package to be sure.\n\n**Not in USDA data:** Lines 2, 3 and 7 were unreadable, so I couldn't look them up.\n\nReview the plan and click Approve to get calendar reminders.",
+ "stopped": null,
+ "bought": "2026-12-03",
+ "store": null,
+ "printed_date": "2016-01-06",
+ "problems": [
+  "3 line(s) could not be read clearly; check them in the table."
+ ],
+ "steps": 3,
+ "usage": {
+  "input_tokens": 12405,
+  "output_tokens": 2154
+ },
+ "cost_usd": null,
+ "seconds": 25.23,
+ "log": [
+  {
+   "tool": "lookup_storage",
+   "by": "agent",
+   "arguments": {
+    "items": [
+     {
+      "line": 0
+     },
+     {
+      "line": 1
+     },
+     {
+      "line": 4
+     },
+     {
+      "line": 5
+     },
+     {
+      "line": 6
+     },
+     {
+      "line": 8
+     },
+     {
+      "line": 9
+     },
+     {
+      "line": 10
+     },
+     {
+      "line": 11
+     }
+    ]
+   },
+   "output": {
+    "purchase_date": "2026-12-03",
+    "today": "2026-12-03",
+    "items": [
+     {
+      "line": 0,
+      "name": "zucchini",
+      "usda_id": 547,
+      "usda_match": "Zucchini, fresh, whole",
+      "confidence": 1.0,
+      "place": "fridge",
+      "opened": false,
+      "use_by": "2026-12-10",
+      "days_left": 7,
+      "usda_times": {
+       "fridge": "1 week",
+       "freezer": "10 months"
+      },
+      "tips": "",
+      "note": "",
+      "alternatives": [
+       {
+        "usda_id": 302,
+        "label": "Squash, summer and zucchini"
+       }
+      ]
+     },
+     {
+      "line": 1,
+      "name": "bananas",
+      "usda_id": 251,
+      "usda_match": "Bananas",
+      "confidence": 1.0,
+      "place": "fridge",
+      "opened": false,
+      "use_by": "2026-12-06",
+      "days_left": 3,
+      "usda_times": {
+       "pantry": "until ripe",
+       "fridge": "3 days",
+       "freezer": "2-3 months"
+      },
+      "tips": "Timeline for refrigerator applies to ripe fruit; skin will blacken.",
+      "note": "",
+      "alternatives": [
+       {
+        "usda_id": 205,
+        "label": "Cream pies, banana cream, coconut cream, butterscotch"
+       },
+       {
+        "usda_id": 451,
+        "label": "Muffin, homemade - including bran, blueberry, banana, corn, chocolate chip"
+       }
+      ]
+     },
+     {
+      "line": 4,
+      "name": "potatoes",
+      "usda_id": 297,
+      "usda_match": "Potatoes",
+      "confidence": 1.0,
+      "place": "fridge",
+      "opened": false,
+      "use_by": "2026-12-10",
+      "days_left": 7,
+      "usda_times": {
+       "pantry": "1-2 months",
+       "fridge": "1-2 weeks",
+       "freezer": "10-12 months"
+      },
+      "tips": "The United States Potato Board notes refrigeration can cause potatoes to darken during cooking and to develop an unpleasantly sweet taste.",
+      "note": "",
+      "alternatives": [
+       {
+        "usda_id": 393,
+        "label": "Potatoes, instant"
+       },
+       {
+        "usda_id": 392,
+        "label": "Potato chips"
+       }
+      ]
+     },
+     {
+      "line": 5,
+      "name": "broccoli",
+      "usda_id": 276,
+      "usda_match": "Broccoli and broccoli raab (rapini)",
+      "confidence": 0.91,
+      "place": "fridge",
+      "opened": false,
+      "use_by": "2026-12-06",
+      "days_left": 3,
+      "usda_times": {
+       "fridge": "3-5 days",
+       "freezer": "10-12 months"
+      },
+      "tips": "",
+      "note": "",
+      "alternatives": []
+     },
+     {
+      "line": 6,
+      "name": "brussels sprouts",
+      "usda_id": 277,
+      "usda_match": "Brussels sprouts",
+      "confidence": 1.0,
+      "place": "fridge",
+      "opened": false,
+      "use_by": "2026-12-06",
+      "days_left": 3,
+      "usda_times": {
+       "fridge": "3-5 days",
+       "freezer": "10-12 months"
+      },
+      "tips": "",
+      "note": "",
+      "alternatives": [
+       {
+        "usda_id": 679,
+        "label": "Mung bean, sprouts"
+       },
+       {
+        "usda_id": 549,
+        "label": "Bean sprouts"
+       }
+      ]
+     },
+     {
+      "line": 8,
+      "name": "green grapes",
+      "usda_id": 261,
+      "usda_match": "Grapes",
+      "confidence": 0.78,
+      "place": "fridge",
+      "opened": false,
+      "use_by": "2026-12-10",
+      "days_left": 7,
+      "usda_times": {
+       "pantry": "1 day",
+       "fridge": "1 week",
+       "freezer": "1 month"
+      },
+      "tips": "",
+      "note": "",
+      "alternatives": []
+     },
+     {
+      "line": 9,
+      "name": "snow peas",
+      "usda_id": 273,
+      "usda_match": "Beans and peas, green, fava, lima, soybean, wax, snow, sugar snap",
+      "confidence": 0.92,
+      "place": "fridge",
+      "opened": false,
+      "use_by": "2026-12-06",
+      "days_left": 3,
+      "usda_times": {
+       "fridge": "3-5 days",
+       "freezer": "8 months"
+      },
+      "tips": "",
+      "note": "",
+      "alternatives": [
+       {
+        "usda_id": 337,
+        "label": "Peas, dried split"
+       },
+       {
+        "usda_id": 372,
+        "label": "Canned goods, low acid (such as meat, poultry, fish, gravy, stew, soups, beans, carrots, corn, pasta, peas, potatoes, spinach)"
+       }
+      ]
+     },
+     {
+      "line": 10,
+      "name": "grape tomatoes",
+      "usda_id": 306,
+      "usda_match": "Tomatoes",
+      "confidence": 0.78,
+      "place": "pantry",
+      "opened": false,
+      "use_by": null,
+      "days_left": null,
+      "usda_times": {
+       "pantry": "until ripe",
+       "freezer": "2 months"
+      },
+      "tips": "Until Ripe, then 7 days. Ripe is when this item is tender, fully developed and ready to eat. Refrigeration may affect flavor; USDA recommends pantry storage.",
+      "note": "Keep it here until ripe; the fridge time applies once ripe.",
+      "alternatives": [
+       {
+        "usda_id": 600,
+        "label": "Cherry tomatoes"
+       },
+       {
+        "usda_id": 501,
+        "label": "Tomato paste"
+       }
+      ]
+     },
+     {
+      "line": 11,
+      "name": "iceberg lettuce",
+      "usda_id": 290,
+      "usda_match": "Lettuce, iceberg, romaine",
+      "confidence": 0.97,
+      "place": "fridge",
+      "opened": false,
+      "use_by": "2026-12-10",
+      "days_left": 7,
+      "usda_times": {
+       "fridge": "1-2 weeks",
+       "freezer": "not recommended"
+      },
+      "tips": "",
+      "note": "",
+      "alternatives": [
+       {
+        "usda_id": 291,
+        "label": "Lettuce, leaf, spinach"
+       },
+       {
+        "usda_id": 415,
+        "label": "Bagged greens, leaf, spinach, lettuce, etc."
+       }
+      ]
+     }
+    ]
+   },
+   "seconds": 0.07
+  },
+  {
+   "tool": "compute_use_by",
+   "by": "agent",
+   "arguments": {
+    "items": [
+     {
+      "line": 10,
+      "usda_id": 600
+     }
+    ]
+   },
+   "output": {
+    "items": [
+     {
+      "line": 10,
+      "name": "grape tomatoes",
+      "usda_id": 600,
+      "usda_match": "Cherry tomatoes",
+      "confidence": null,
+      "place": "fridge",
+      "opened": false,
+      "use_by": "2026-12-08",
+      "days_left": 5,
+      "usda_times": {
+       "pantry": "10 days",
+       "fridge": "5 days"
+      },
+      "tips": "",
+      "note": "",
+      "alternatives": [
+       {
+        "usda_id": 306,
+        "label": "Tomatoes"
+       },
+       {
+        "usda_id": 501,
+        "label": "Tomato paste"
+       }
+      ]
+     }
+    ]
+   },
+   "seconds": 0.0
+  },
+  {
+   "tool": "check_recalls",
+   "by": "agent",
+   "arguments": {
+    "lines": [
+     0,
+     1,
+     4,
+     5,
+     6,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "output": {
+    "coverage": "FDA recall reports only. Meat, poultry and egg products are regulated by USDA FSIS and are not checked here.",
+    "results": {
+     "0": [],
+     "1": [],
+     "4": [],
+     "5": [
+      {
+       "product": "Todd's Seeds Salad Sprouting Mixture - Broccoli, Mustard, Alfalfa and Cabbage, packaged in heat-sealed resealable bags in the following sizes: 1/4 lb., 1/2 lb.,",
+       "reason": "Products contain alfalfa seed recalled by the supplier and may be contaminated with E. coli and/or Salmonella (downstream recall)",
+       "firm": "TODD'S SEEDS LLC",
+       "reported": "2026-10-07",
+       "class": "Class I",
+       "recall_number": "H-1407-2026"
+      },
+      {
+       "product": "EDEN BROTHERS Broccoli Seeds - Calabrese. Sold in packets, Net Wt. 1oz pouches, UPC SVBRO111 -qb2 & 1 Pound pouches UPC SVBRO111 -qb4.",
+       "reason": "Salmonella",
+       "firm": "EDEN BROTHERS",
+       "reported": "2026-11-04",
+       "class": "Class I",
+       "recall_number": "H-0177-2027"
+      },
+      {
+       "product": "Heirloom Homegrown Green Sprouting Calabrese Broccoli Sprouts Seed. Net wt. 8oz ASIN #B09P49WHHP, UPC 8 50056 62744 3. EAK Distribution LLC 5830 E. 2nd St. PMB ",
+       "reason": "Salmonella.",
+       "firm": "EAK Distribution LLC",
+       "reported": "2026-10-28",
+       "class": "Class I",
+       "recall_number": "H-0174-2027"
+      }
+     ],
+     "6": [],
+     "8": [],
+     "9": [],
+     "10": [],
+     "11": []
+    },
+    "errors": []
+   },
+   "seconds": 3.95
+  }
+ ],
+ "recorded_on": "2026-12-03"
+}

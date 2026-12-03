@@ -5,4 +5,15 @@ maxUploadSize = 10          # MB: bigger photos are refused before they reach th
 gatherUsageStats = false
 
 [theme]
+base = "light"
 primaryColor = "#2E7D32"
+backgroundColor = "#FBFAF6"
+secondaryBackgroundColor = "#F1F5EC"
+textColor = "#1E2A1F"
+borderColor = "#DCE4D3"
+baseRadius = "0.75rem"
+showWidgetBorder = true
+headingFontWeights = [750, 700, 650]
+
+[theme.sidebar]
+backgroundColor = "#EAF2E3"
