@@ -8,18 +8,16 @@ calendar file of reminders once you approve them.
 - **Start here:** [HANDOFF.md](HANDOFF.md): where things stand and every next step
 - Plan and decisions: [docs/PLAN.md](docs/PLAN.md)
 
-## 本次更新：小票识别与核对
+## Receipt review updates
 
-- **拍照、上传与试用。** 首页支持上传照片或打开摄像头。点击示例图里的食材可以查看储存建议；选择 **Open sample plan** 可体验完整流程，无需 Parley 密钥。示例页顶部的 **Back to upload** 可直接返回上传页。
-- **先看该吃什么。** 结果页优先列出需要尽快使用的食材，也可按 **Fridge**（冷藏）、**Pantry**（常温）或 **Freezer**（冷冻）浏览。如果原始扫描发现可能的召回，页面会提示核对包装上的品牌和批号。
-- **逐行纠正识别结果。** 展开 **Review or correct a receipt item**，可以对照小票原文搜索正确的 USDA 食材。未识别的食品行排在前面。保存后会按新的食材、存放位置和包装日期重算建议使用日期；已批准的提醒需要重新确认。
-- **导出日历提醒。** 默认显示下一次提醒，可以展开查看完整日期。点击 **Approve reminders** 后，下载日历文件并导入自己的日历。
+- Scan or upload a receipt, or try the interactive sample without an API key.
+- See which foods to use first, or browse by fridge, pantry, or freezer.
+- Correct a food match using the original receipt text. Saving an edit updates its use-by date.
+- Review your reminders, then download and import the calendar file.
 
-**给队友的快速验收路径**：打开示例 → 选一行未识别的 `SPECIAL` → 选 `Potatoes` 并保存 → 在 **Pantry** 里查看 → 返回上传页。这也覆盖了本次修复的报错：旧预览进程打开未识别行时曾提示找不到 `editable_row`。
+All 164 offline tests pass. Phone camera capture and calendar alerts still need device testing.
 
-**验证范围**：164 个离线测试全部通过。手机实拍和系统日历通知仍待真机验证。仓库中的小票识别评估是此前的基线成绩。
-
-分支发布后，队友可在自己的本地仓库执行以下命令，从这个版本开始开发，将 `my-receipt-change` 换成自己的分支名。
+To start a branch from this version:
 
 ```sh
 git fetch origin
