@@ -101,3 +101,31 @@ def test_start_over_clears_the_plan_and_the_chat():
         assert key not in page.session_state
     assert page.session_state["chat"] == []
     assert page.button(key="read").disabled
+
+
+def test_the_agent_panel_lists_each_tool_call():
+    result = planned_result()
+    steps = plan.agent_steps(result)
+    assert steps[0]["title"] == "Read the receipt photo"
+    assert "3 lines: 2 food, 1 not food" in steps[0]["lines"][0]
+    titles = [step["title"] for step in steps]
+    assert "Looked up foods in USDA FoodKeeper" in titles
+    assert "Checked FDA recalls (openFDA)" in titles
+    looked_up = " ".join(steps[titles.index("Looked up foods in USDA FoodKeeper")]["lines"])
+    assert "chicken" in looked_up and "→" in looked_up
+    page = app(result).run()
+    assert not page.exception
+    assert any(e.label.startswith("What the agent did") for e in page.expander)
+    assert [m.label for m in page.metric][:3] == ["Foods planned", "Use soon", "Past date"]
+
+
+def test_receipt_text_in_the_agent_panel_is_escaped():
+    result = planned_result()
+    result.log.append({"tool": "lookup_storage", "by": "agent", "arguments": {},
+                       "output": {"items": [{"line": 0, "name": "[click](https://evil.example)",
+                                             "usda_match": None, "note": "not in USDA data"}]},
+                       "seconds": 0.1})
+    page = app(result).run()
+    assert not page.exception
+    shown = " ".join(element.value for element in page.markdown)
+    assert "](https://evil.example)" not in shown

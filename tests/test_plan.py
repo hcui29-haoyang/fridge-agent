@@ -99,3 +99,22 @@ def test_morning_check_splits_use_soon_and_past_date():
     check = plan.morning_check(items, on)
     assert [(e["name"], e["days_left"]) for e in check["soon"]] == [("spinach", 0), ("milk", 3)]
     assert [(e["name"], e["days_left"]) for e in check["past"]] == [("chicken", -2)]
+
+
+def test_status_colors_by_how_soon():
+    from datetime import date as _date
+    on = _date(2026, 12, 10)
+    assert plan.status_for(None, on) == "⚪ no date"
+    assert plan.status_for("2026-12-09", on) == "⚫ past date"
+    assert plan.status_for("2026-12-10", on) == "🔴 today"
+    assert plan.status_for("2026-12-11", on) == "🔴 tomorrow"
+    assert plan.status_for("2026-12-13", on) == "🟠 3 days"
+    assert plan.status_for("2026-12-14", on) == "🟢 4 days"
+
+
+def test_summary_counts_the_cards():
+    from datetime import date as _date
+    rows = [{"item": "chicken", "use_by": "2026-12-08"}, {"item": "spinach", "use_by": "2026-12-11"},
+            {"item": "cheese", "use_by": "2026-12-30"}, {"item": "milk", "use_by": None}]
+    assert plan.summary(rows, _date(2026, 12, 10)) == {"foods": 4, "soon": 1, "past": 1,
+                                                       "no_date": 1}

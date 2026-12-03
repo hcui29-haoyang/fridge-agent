@@ -84,7 +84,8 @@ def read_receipt(photo) -> None:
 
 def start_over() -> None:
     """Clear the photo, the plan, the reminders and the chat (the pantry link stays)."""
-    for key in ("result", "bought", "rows", "ics", "editor", "test_ics", "check_day", "chat"):
+    for key in ("result", "bought", "rows", "ics", "editor", "test_ics", "check_day", "chat",
+                "raw_log"):
         st.session_state.pop(key, None)
     st.session_state.uploads = st.session_state.get("uploads", 0) + 1   # a fresh uploader
     st.rerun()
@@ -93,21 +94,25 @@ def start_over() -> None:
 def show_table(now: date) -> None:
     st.markdown("Fix anything that looks wrong: rename an item, change where it is stored, "
                 "tick **Opened**, or type the date printed on milk or soda. Dates update at once.")
-    frame = pd.DataFrame(plan.table(st.session_state.rows), columns=list(plan.COLUMNS))
+    frame = pd.DataFrame(plan.table(st.session_state.rows, now), columns=list(plan.COLUMNS))
     edited = st.data_editor(
         frame, key="editor", hide_index=True, num_rows="fixed",
-        disabled=("usda_match", "use_by", "days_left", "note", "recall"),
+        disabled=("usda_match", "use_by", "status", "note", "recall"),
         column_config={
             "remind": st.column_config.CheckboxColumn("Remind", help="Include in the reminders."),
             "item": st.column_config.TextColumn("Item", max_chars=50,
                                                 help="Fix a misread name; the USDA match updates."),
             "usda_match": st.column_config.TextColumn("USDA entry"),
-            "place": st.column_config.SelectboxColumn("Store in", options=list(expiry.PLACES)),
+            "place": st.column_config.SelectboxColumn(
+                "Store in", options=list(expiry.PLACES),
+                format_func=lambda place: plan.PLACE_LABELS.get(place, place)),
             "opened": st.column_config.CheckboxColumn("Opened"),
             "package_date": st.column_config.DateColumn(
                 "Printed date", help="For foods dated by the package (milk, soda)."),
             "use_by": st.column_config.TextColumn("Use by"),
-            "days_left": st.column_config.NumberColumn("Days left", format="%d"),
+            "status": st.column_config.TextColumn(
+                "How soon", help="Red: today or tomorrow. Orange: within 3 days. "
+                "Green: later. Black: past its date."),
             "note": st.column_config.TextColumn("Notes", width="large"),
             "recall": st.column_config.CheckboxColumn("Possible recall"),
         })
@@ -153,6 +158,34 @@ def show_morning_check(now: date) -> None:
     on = st.date_input("Morning of", value=now, min_value=now,
                        max_value=now + timedelta(days=MAX_PREVIEW_DAYS), key="check_day")
     show_check(st.session_state.rows, on)
+
+
+def show_summary(now: date) -> None:
+    counts = plan.summary(st.session_state.rows, now)
+    foods, soon, past, no_date = st.columns(4)
+    foods.metric("Foods planned", counts["foods"], border=True)
+    soon.metric("Use soon", counts["soon"], border=True,
+                help=f"Use-by date within {calendar_file.SOON_DAYS} days.")
+    past.metric("Past date", counts["past"], border=True)
+    no_date.metric("No date yet", counts["no_date"], border=True,
+                   help="Foods dated by the package (type the printed date in the table), "
+                        "foods that keep indefinitely, and foods not in USDA data.")
+
+
+def show_agent_steps(result) -> None:
+    steps = plan.agent_steps(result)
+    tokens = sum(result.usage.get(key, 0) for key in ("input_tokens", "output_tokens"))
+    with st.expander(f"What the agent did: {len(steps)} steps, {result.seconds:.0f} seconds, "
+                     f"{tokens:,} tokens"):
+        st.caption("The AI reads the receipt and decides which tools to call. The tools look "
+                   "up USDA FoodKeeper data, compute dates in code and check openFDA. No "
+                   "storage time comes from the AI's memory.")
+        for number, step in enumerate(steps, 1):
+            took = f" · {step['seconds']:.1f} s" if step.get("seconds") else ""
+            st.markdown(f"**{number}. {md(step['title'])}** · *{md(step['by'])}*{took}")
+            st.markdown("\n".join(f"- {md(line)}" for line in step["lines"]) or "- (no output)")
+        if st.toggle("Show the raw tool calls", key="raw_log"):
+            st.json(result.log, expanded=False)
 
 
 def show_recalls(result) -> None:
@@ -237,7 +270,9 @@ def show_plan(result) -> None:
     for problem in result.problems:
         st.warning(problem)
     (st.warning if result.stopped else st.info)(safe_text(result.summary))
+    show_agent_steps(result)
     if st.session_state.rows:
+        show_summary(now)
         show_table(now)
         show_morning_check(now)
     skipped = plan.skipped_lines(result)

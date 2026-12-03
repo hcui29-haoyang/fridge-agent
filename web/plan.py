@@ -13,9 +13,11 @@ from agent import tools
 from food import calendar_file, expiry, foodkeeper, matcher
 
 EDITABLE = ("remind", "item", "place", "opened", "package_date")
-COLUMNS = ("remind", "item", "usda_match", "place", "opened", "package_date", "use_by",
-           "days_left", "note", "recall")
+COLUMNS = ("remind", "item", "status", "use_by", "place", "opened", "package_date",
+           "usda_match", "note", "recall")
+PLACE_LABELS = {"fridge": "❄️ fridge", "pantry": "🏠 pantry", "freezer": "🧊 freezer"}
 NO_DATE = " No reminder: no date entered."
+MAX_STEP_LINES = 25
 
 
 def as_date(value) -> date | None:
@@ -117,15 +119,97 @@ def apply_edits(rows: list, records: list, bought: date, today: date) -> list[di
     return merged
 
 
-def table(rows: list) -> list[dict]:
+def status_for(use_by, today: date) -> str:
+    """How soon, with a color: red today or tomorrow, orange within 3 days, green later."""
+    when = as_date(use_by)
+    if when is None:
+        return "⚪ no date"
+    left = (when - today).days
+    if left < 0:
+        return "⚫ past date"
+    if left == 0:
+        return "🔴 today"
+    if left == 1:
+        return "🔴 tomorrow"
+    if left <= calendar_file.SOON_DAYS:
+        return f"🟠 {left} days"
+    return f"🟢 {left} days"
+
+
+def table(rows: list, today: date | None = None) -> list[dict]:
     """The visible columns, in order, for st.data_editor; dates shown as "Sat Dec 5"."""
     shown = []
     for row in rows:
         cells = {key: row.get(key) for key in COLUMNS}
         when = as_date(row.get("use_by"))
         cells["use_by"] = f"{when:%a %b} {when.day}" if when else ""
+        cells["status"] = status_for(when, today) if today else ""
         shown.append(cells)
     return shown
+
+
+def summary(rows: list, today: date) -> dict:
+    """The numbers for the cards above the table."""
+    check = morning_check(rows, today)
+    return {"foods": len(rows), "soon": len(check["soon"]), "past": len(check["past"]),
+            "no_date": sum(1 for row in rows if as_date(row.get("use_by")) is None)}
+
+
+TOOL_TITLES = {
+    "lookup_storage": "Looked up foods in USDA FoodKeeper",
+    "compute_use_by": "Switched to a better USDA match",
+    "check_recalls": "Checked FDA recalls (openFDA)",
+    "storage_times": "Looked up USDA storage times",
+}
+
+
+def _item_line(item: dict, raw: dict) -> str:
+    name = item.get("name") or raw.get(item.get("line"), "")
+    if item.get("error"):
+        return f"{name or 'line ' + str(item.get('line'))}: skipped ({item['error']})"
+    if item.get("usda_match") is None:
+        return f"{name}: {item.get('note') or tools.NOT_IN_USDA}"
+    when = as_date(item.get("use_by"))
+    place = PLACE_LABELS.get(item.get("place"), item.get("place") or "no place")
+    dated = f"use by {when:%a %b} {when.day}" if when else (item.get("note") or "no date")
+    return f"{name} → {item['usda_match']} · {place} · {dated}"
+
+
+def agent_steps(result) -> list[dict]:
+    """What the agent did, step by step, for the "What the agent did" panel:
+    {"title", "by", "lines", "seconds"}. Built from the tool log; no AI involved."""
+    raw = {line["line"]: line.get("raw", "") for line in result.rows}
+    food = sum(1 for line in result.rows if line.get("is_food"))
+    unread = sum(1 for line in result.rows
+                 if line.get("is_food") and line.get("note") == "could not read this line")
+    steps = [{"title": "Read the receipt photo", "by": "AI reader (no tools)",
+              "lines": [f"{len(result.rows)} lines: {food} food, "
+                        f"{len(result.rows) - food} not food"
+                        + (f", {unread} unreadable" if unread else "")]
+                       + ([f"Store: {result.store}"] if result.store else []),
+              "seconds": None}]
+    for entry in result.log:
+        output = entry.get("output") or {}
+        title = TOOL_TITLES.get(entry.get("tool"), entry.get("tool", "tool"))
+        if isinstance(output, dict) and output.get("error"):
+            lines = [f"Error: {output['error']}"]
+        elif entry.get("tool") == "check_recalls":
+            found = sum(len(v) for v in (output.get("results") or {}).values())
+            checked = len(output.get("results") or {})
+            lines = [f"{checked} foods checked, {found} possible recall"
+                     + ("" if found == 1 else "s")]
+            lines += [f"Note: {error}" for error in (output.get("errors") or [])[:3]]
+        else:
+            items = output.get("items") or []
+            lines = [_item_line(item, raw) for item in items[:MAX_STEP_LINES]]
+            if len(items) > MAX_STEP_LINES:
+                lines.append(f"+{len(items) - MAX_STEP_LINES} more")
+        steps.append({"title": title,
+                      "by": "the app (lines the AI skipped)" if entry.get("by") == "app"
+                      else "AI agent → tool",
+                      "lines": lines, "seconds": entry.get("seconds")})
+    return steps
+
 
 
 def reminders(rows: list, today: date) -> list[dict]:
