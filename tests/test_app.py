@@ -151,6 +151,23 @@ def test_the_sample_round_trips_and_replays_with_todays_dates(tmp_path, monkeypa
     assert "sample receipt" in shown
 
 
+def test_back_from_sample_reopens_upload_and_allows_another_sample():
+    page = app().run()
+    page.button(key="sample").click().run()
+    assert page.button[0].key == "exit_sample"
+    page.button(key="approve").click().run()
+    page.button(key="exit_sample").click().run()
+    assert not page.exception
+    assert all(key not in page.session_state for key in ("result", "sample_from", "rows", "ics"))
+    photo = io.BytesIO()
+    Image.new("RGB", (40, 60), "white").save(photo, "PNG")
+    page.file_uploader[0].upload("receipt.png", photo.getvalue(), "image/png").run()
+    assert not page.exception and not page.button(key="read").disabled
+    page.button(key="sample").click().run()
+    assert not page.exception and page.button[0].key == "exit_sample"
+    assert "ics" not in page.session_state
+
+
 def test_no_sample_button_without_a_recording(tmp_path, monkeypatch):
     from web import sample
     monkeypatch.setattr(sample, "SAMPLE_PATH", tmp_path / "missing.json")
@@ -172,3 +189,69 @@ def test_the_recorded_sample_uses_current_places_and_dates():
     assert potatoes["place"] == "pantry"
     assert all(row["use_by"] is None or row["use_by"] >= TODAY.isoformat()
                for row in rows.values())
+
+
+def test_saving_a_printed_date_updates_the_plan_and_requires_new_approval():
+    page = app(planned_result()).run()
+    page.button(key="approve").click().run()
+    assert "ics" in page.session_state
+    milk = next(row for row in page.session_state["rows"] if row["item"] == "whole milk")
+    when = TODAY + timedelta(days=5)
+    page.date_input(key=f"package-{milk['line']}").set_value(when)
+    next(button for button in page.button if button.label == "Save date").click().run()
+    assert not page.exception
+    milk = next(row for row in page.session_state["rows"] if row["item"] == "whole milk")
+    assert milk["use_by"] == when.isoformat() and milk["remind"]
+    assert "ics" not in page.session_state
+    assert not any(widget.label == "Printed date" for widget in page.date_input)
+
+
+def test_sample_foods_and_storage_filters_reflect_the_same_plan():
+    page = app().run()
+    scene = next(e.proto.body for e in page.get("html") if '<figure class="sample-scene"' in e.proto.body)
+    assert all(f">{name}</summary>" in scene for name in ["Potatoes", "Zucchini", "Bananas"])
+    assert "ripe fruit" in scene
+    page.button(key="sample").click().run()
+    rows = page.session_state["rows"]
+    page.pills(key="food_view").select("pantry").run()
+    assert not page.exception
+    shelf = next(e.proto.body for e in page.get("html") if 'class="storage-shelf' in e.proto.body)
+    assert "potatoes" in shelf and "zucchini" not in shelf
+    page.pills(key="food_view").select("freezer").run()
+    assert not page.exception
+    assert any("No items assigned to the freezer" in e.value for e in page.caption)
+    assert page.session_state["rows"] == rows and "ics" not in page.session_state
+
+
+def test_identifying_unread_line_recomputes_plan_and_replaces_approval():
+    page = app().run()
+    page.button(key="sample").click().run()
+    page.button(key="approve").click().run()
+    assert "ics" in page.session_state
+    old_count = len(page.session_state["rows"])
+    selected = page.selectbox(key="review_line").value
+    assert selected not in {row["line"] for row in page.session_state["rows"]}
+    food_match = next(w for w in page.selectbox if w.label == "USDA food match")
+    food_match.set_value(297)  # potatoes
+    next(b for b in page.button if b.label == "Save item").click().run()
+    assert not page.exception
+    rows = page.session_state["rows"]
+    assert len(rows) == old_count + 1
+    recovered = next(row for row in rows if row["line"] == selected)
+    assert recovered["usda_id"] == 297 and recovered["place"] == "pantry"
+    assert recovered["use_by"] and recovered["remind"]
+    assert "ics" not in page.session_state
+    assert any("Food lines to identify: 2" in e.value for e in page.caption)
+
+
+def test_correcting_a_match_respects_storage_and_reminder_choices():
+    page = app(planned_result()).run()
+    line = page.selectbox(key="review_line").value
+    next(w for w in page.selectbox if w.label == "USDA food match").set_value(297)
+    next(w for w in page.selectbox if w.label == "Store in").set_value("fridge")
+    next(w for w in page.checkbox if w.label == "Include in reminders").uncheck()
+    next(b for b in page.button if b.label == "Save item").click().run()
+    assert not page.exception
+    row = next(row for row in page.session_state["rows"] if row["line"] == line)
+    assert row["usda_id"] == 297 and row["place"] == "fridge"
+    assert row["use_by"] and not row["remind"]

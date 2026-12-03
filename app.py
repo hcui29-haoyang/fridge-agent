@@ -2,7 +2,7 @@
 
     .venv\\Scripts\\python.exe -m streamlit run app.py
 
-Three tabs: plan a receipt (upload, check the table, approve reminders), my pantry
+Three tabs: plan a receipt (upload, review the foods, approve reminders), my pantry
 (saved pantries, when Supabase is set up) and ask about your food (chat). The Approve
 button is the only way a calendar file gets made.
 """
@@ -11,18 +11,18 @@ from __future__ import annotations
 
 import logging
 import re
+from html import escape
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-import pandas as pd
 import streamlit as st
 
 from agent import chat as chat_agent
-from agent import llm
+from agent import llm, reader, tools
 from agent.run import run_agent
-from food import calendar_file, expiry, recalls
+from food import calendar_file, expiry, foodkeeper, recalls
 from storage import pantry as pantry_store
-from web import budget, plan, sample
+from web import budget, kitchen, plan, sample
 
 MAX_UPLOAD_MB = 10
 MAX_PREVIEW_DAYS = 60
@@ -92,61 +92,69 @@ def show_result(result, bought: date, now: date, sample_from: date | None) -> No
     if sample_from:
         rows = [dict(row, place=None) for row in rows]
     st.session_state.rows = plan.recompute_all(rows, bought, now)
-    for key in ("ics", "editor", "test_ics", "check_day", "raw_log"):
+    for key in ("ics", "edit_version", "test_ics", "check_day", "raw_log"):
         st.session_state.pop(key, None)
-
-
-def try_sample() -> None:
-    """The recorded sample run, with dates recomputed from today. No AI call, no cost."""
-    loaded = sample.load()
-    if loaded is None:
-        st.error("The sample receipt is not available right now.")
-        return
-    result, recorded_on = loaded
-    now = today()
-    show_result(result, now, now, sample_from=recorded_on)
 
 
 def start_over() -> None:
     """Clear the photo, the plan, the reminders and the chat (the pantry link stays)."""
-    for key in ("result", "bought", "rows", "ics", "editor", "test_ics", "check_day", "chat",
+    for key in ("result", "bought", "rows", "ics", "edit_version", "test_ics", "check_day", "chat",
                 "raw_log", "sample_from"):
         st.session_state.pop(key, None)
     st.session_state.uploads = st.session_state.get("uploads", 0) + 1   # a fresh uploader
     st.rerun()
 
 
-def show_table(now: date) -> None:
-    st.markdown("Fix anything that looks wrong: rename an item, change where it is stored, "
-                "tick **Opened**, or type the date printed on milk or soda. Dates update at once.")
-    frame = pd.DataFrame(plan.table(st.session_state.rows, now), columns=list(plan.COLUMNS))
-    edited = st.data_editor(
-        frame, key="editor", hide_index=True, num_rows="fixed",
-        disabled=("usda_match", "use_by", "status", "note", "recall"),
-        column_config={
-            "remind": st.column_config.CheckboxColumn("Remind", help="Include in the reminders."),
-            "item": st.column_config.TextColumn("Item", max_chars=50,
-                                                help="Fix a misread name; the USDA match updates."),
-            "usda_match": st.column_config.TextColumn("USDA entry"),
-            "place": st.column_config.SelectboxColumn(
-                "Store in", options=list(expiry.PLACES),
-                format_func=lambda place: plan.PLACE_LABELS.get(place, place)),
-            "opened": st.column_config.CheckboxColumn("Opened"),
-            "package_date": st.column_config.DateColumn(
-                "Printed date", help="For foods dated by the package (milk, soda)."),
-            "use_by": st.column_config.TextColumn("Use by"),
-            "status": st.column_config.TextColumn(
-                "How soon", help="Red: today or tomorrow. Orange: within 3 days. "
-                "Green: later. Black: past its date."),
-            "note": st.column_config.TextColumn("Notes", width="large"),
-            "recall": st.column_config.CheckboxColumn("Possible recall"),
-        })
-    rows = plan.apply_edits(st.session_state.rows, edited.to_dict("records"),
-                            st.session_state.bought, now)
-    if rows != st.session_state.rows:
-        st.session_state.rows = rows
-        st.session_state.pop("ics", None)            # an approved file must match the plan
-        st.rerun()
+def show_item_editor(result, now: date) -> None:
+    lines = {line["line"]: line for line in result.rows if line.get("is_food")}
+    if not lines:
+        return
+    rows = st.session_state.rows
+    planned = {row["line"] for row in rows}
+    ordered = sorted(lines, key=lambda n: n in planned)
+    number = st.selectbox("Receipt line", ordered, key="review_line",
+                          format_func=lambda n: f"{n + 1}. {lines[n]['raw']}")
+    index = next((i for i, row in enumerate(rows) if row["line"] == number), None)
+    row = rows[index] if index is not None else plan.editable_row(lines[number])
+    products = {p["id"]: p["label"] for p in foodkeeper.load_products()}
+    choices = [None, *sorted(products, key=products.get)]
+    suffix = f"{number}-{st.session_state.get('edit_version', 0)}"
+    with st.form(f"edit-food-{suffix}"):
+        chosen = st.selectbox("USDA food match", choices, index=choices.index(row["usda_id"]),
+                              format_func=lambda i: f"{products[i]} (#{i})" if i else "No match",
+                              help="Type a food name to search, then choose the form you bought.")
+        name = st.text_input("Name in your plan", value=row["item"], max_chars=60)
+        places = [None, *expiry.PLACES]
+        current_place = (row["place"] or "unassigned").title()
+        place = st.selectbox("Store in", places, index=0, help="Choose a place to override the food’s default.",
+                             format_func=lambda v: v.title() if v else f"Automatic (currently {current_place})")
+        opened = st.checkbox("Opened", value=bool(row["opened"]))
+        printed = st.date_input("Date printed on the package", value=plan.as_date(row["package_date"]))
+        remind = st.checkbox("Include in reminders", value=bool(row["remind"] or not row["use_by"]))
+        if not st.form_submit_button("Save item"):
+            return
+    name = name.strip() or row["item"]
+    if chosen != row["usda_id"] and name == row["item"] and chosen is not None:
+        name = products[chosen]
+    if place is None and chosen == row["usda_id"]:
+        place = row["place"]
+    updated = dict(row, item=name, matched_name=tools.clean_name(name), usda_id=chosen,
+                   place=place, opened=opened, package_date=printed)
+    updated = plan.recompute(updated, st.session_state.bought, now)
+    updated["remind"] = bool(remind and updated["use_by"])
+    if index is None:
+        if updated["usda_id"] is None:
+            st.info("Choose a USDA food entry to add this line.")
+            return
+        rows.append(updated)
+        rows.sort(key=lambda item: item["line"])
+    elif updated == row:
+        return
+    else:
+        rows[index] = updated
+    st.session_state.pop("ics", None)
+    st.session_state.edit_version = st.session_state.get("edit_version", 0) + 1
+    st.rerun()
 
 
 def left_text(days: int) -> str:
@@ -176,8 +184,70 @@ def show_check(items: list, on: date) -> None:
                     or "Nothing has passed its date.")
 
 
+def show_priorities(now: date) -> None:
+    rows = st.session_state.rows
+    dated = sorted((row for row in rows if plan.as_date(row["use_by"])),
+                   key=lambda row: (row["use_by"], row["item"]))
+    past = [row for row in dated if plan.as_date(row["use_by"]) < now]
+    upcoming = dated[len(past):]
+    soon = [row for row in upcoming
+            if (plan.as_date(row["use_by"]) - now).days <= calendar_file.SOON_DAYS]
+
+    def food_list(items, tone):
+        entries = []
+        for row in items:
+            when = plan.as_date(row["use_by"])
+            left = (when - now).days
+            timing = {0: "Today", 1: "Tomorrow"}.get(left, day(when))
+            name = escape(row["item"])
+            place = escape((row["place"] or "Storage unspecified").capitalize())
+            entries.append(f'<li><div><strong>{name}</strong><small>{place}</small></div>'
+                           f'<span>{timing}</span></li>')
+        st.html(f'<ul class="grocery-list {tone}">{"".join(entries)}</ul>')
+
+    if past:
+        st.subheader("Past the use-by date")
+        food_list(past, "past")
+    st.subheader("Your groceries")
+    counts = {place: sum(row["place"] == place for row in rows)
+              for place in ("fridge", "pantry", "freezer")}
+    labels = {"priority": "Eat first", **{
+        place: f"{plan.PLACE_LABELS[place].title()} · {count}"
+        for place, count in counts.items()}}
+    if any(row["place"] is None for row in rows):
+        labels["unassigned"] = "Unassigned"
+    view = st.pills("Browse foods", list(labels), default="priority", required=True,
+                    format_func=labels.get, key="food_view", label_visibility="collapsed")
+    if view != "priority":
+        kitchen.show_shelf(rows, view, now)
+    elif upcoming:
+        first_day = upcoming[0]["use_by"]
+        food_list(soon or [row for row in upcoming if row["use_by"] == first_day],
+                  "soon" if soon else "later")
+    else:
+        st.caption("No upcoming use-by dates in this receipt.")
+
+    missing = [row for row in rows if not row["package_date"] and row["note"].endswith(plan.NO_DATE)]
+    if missing:
+        st.subheader("Check the package")
+        st.caption("Add the printed date to include these foods in your reminders.")
+        for row in missing:
+            number = row["line"]
+            with st.popover(f"Add printed date · {md(row['item'])}", icon=":material/event:"):
+                with st.form(f"package-form-{number}"):
+                    when = st.date_input("Printed date", value=None, key=f"package-{number}")
+                    if st.form_submit_button("Save date"):
+                        if when is None:
+                            st.warning("Choose the date printed on the package.")
+                        else:
+                            updated = dict(row, package_date=when)
+                            rows[rows.index(row)] = plan.recompute(updated, st.session_state.bought, now)
+                            st.session_state.pop("ics", None)
+                            st.session_state.edit_version = st.session_state.get("edit_version", 0) + 1
+                            st.rerun()
+
+
 def show_morning_check(now: date) -> None:
-    st.subheader("Your morning check")
     st.caption("What Fridge Agent will tell you each morning. Pick a later day to preview it; "
                "the calendar reminders below say the same thing on each day.")
     on = st.date_input("Morning of", value=now, min_value=now,
@@ -193,7 +263,7 @@ def show_summary(now: date) -> None:
                 help=f"Use-by date within {calendar_file.SOON_DAYS} days.")
     past.metric("Past date", counts["past"], border=True)
     no_date.metric("No date yet", counts["no_date"], border=True,
-                   help="Foods dated by the package (type the printed date in the table), "
+                   help="Foods dated by the package (add the printed date), "
                         "foods that keep indefinitely, and foods not in USDA data.")
 
 
@@ -206,7 +276,7 @@ def show_agent_steps(result) -> None:
                    "up USDA FoodKeeper data, compute dates in code and check openFDA. No "
                    "storage time comes from the AI's memory.")
         if st.session_state.get("sample_from"):
-            st.caption("These steps are from the recorded run. The table below recomputes "
+            st.caption("These steps are from the recorded run. The sample plan recomputes "
                        "dates from today and places with the current rules.")
         for number, step in enumerate(steps, 1):
             took = f" · {step['seconds']:.1f} s" if step.get("seconds") else ""
@@ -219,10 +289,11 @@ def show_agent_steps(result) -> None:
 def show_recalls(result) -> None:
     found = [(line, recall) for line in result.rows for recall in line.get("recalls", [])]
     if not found:
-        st.caption("No ongoing FDA recall matched these foods. " + recalls.COVERAGE)
+        st.caption("The original scan returned no matching recall reports. " + recalls.COVERAGE)
         return
-    with st.expander(f"Possible recalls ({len(found)}): compare the brand and lot on your "
-                     "package", expanded=True):
+    affected = ", ".join(dict.fromkeys(md(line.get("name")) for line, _ in found))
+    st.warning(f"Original scan flagged {affected} for a possible recall. Check the brand and lot.")
+    with st.expander(f"Recall reports from this scan ({len(found)})"):
         for line, recall in found:
             st.markdown(f"**{md(line.get('name'))}**: {md(recall['product'])}. "
                         f"{md(recall['reason'])} ({md(recall['firm'])}, reported "
@@ -231,26 +302,28 @@ def show_recalls(result) -> None:
 
 
 def show_reminders(now: date) -> None:
-    st.subheader("3. Approve your reminders")
+    st.subheader("Review reminders")
     proposals = plan.reminders(st.session_state.rows, now)
     if not proposals:
-        st.caption("No reminders yet: no item has a use-by date.")
+        st.caption("Select a food with an upcoming date to include it in your reminders.")
     else:
-        st.markdown("\n".join(f"- {day(item['date'])}, 9:00 am: {md(item['title'])}"
-                              for item in proposals))
-        st.caption(f"Each reminder also alerts you {calendar_file.SOON_DAYS} days before and "
-                   "the day before, and the next morning a \"Past date, throw out\" reminder "
-                   "lists the same foods. Nothing is sent anywhere: you get a calendar file to "
-                   "open on your phone.")
-        approve, cancel = st.columns(2)
-        if approve.button("Approve reminders", type="primary", key="approve"):
-            st.session_state.ics = calendar_file.build_calendar(proposals)
-        if cancel.button("Cancel", key="cancel"):
-            st.session_state.pop("ics", None)
+        first = proposals[0]
+        st.write(f"Next · {day(first['date'])}, 9:00 am · {md(first['title'])}")
+        if len(proposals) > 1:
+            with st.expander(f"See all reminder dates ({len(proposals)})"):
+                for item in proposals:
+                    st.write(f"{day(item['date'])} · {md(item['title'])}")
+        st.caption("The calendar file includes advance alerts and a follow-up the day after. Import it to receive reminders.")
         if st.session_state.get("ics"):
             st.download_button("Download calendar file", data=st.session_state.ics,
                                file_name="fridge-agent-reminders.ics", mime="text/calendar",
-                               key="download")
+                               key="download", type="primary")
+            if st.button("Cancel approval", key="cancel"):
+                st.session_state.pop("ics", None)
+                st.rerun()
+        elif st.button("Approve reminders", type="primary", key="approve"):
+            st.session_state.ics = calendar_file.build_calendar(proposals)
+            st.rerun()
     with st.expander("Test a reminder on your phone"):
         if st.button("Make a test reminder for 3 minutes from now", key="make_test"):
             st.session_state.test_ics = calendar_file.build_test_calendar()
@@ -261,7 +334,7 @@ def show_reminders(now: date) -> None:
 
 
 def show_save() -> None:
-    st.subheader("4. Keep it (optional)")
+    st.subheader("Save your pantry")
     if not pantry_store.configured():
         st.caption("Saved pantries are not set up on this server yet. The plan and the "
                    "calendar file work without them.")
@@ -284,38 +357,56 @@ def show_save() -> None:
 
 def show_plan(result) -> None:
     now = today()
-    st.subheader("2. Check your plan")
-    recorded = st.session_state.get("sample_from")
-    if recorded:
-        st.info(f"This is the sample receipt, a grocery receipt from the web that the agent "
-                f"read on {day(recorded)}. It is replayed with no AI call, and every date is "
-                "recomputed as if you bought the food today.", icon=":material/receipt_long:")
-    details = [result.store, f"printed {result.printed_date:%b %d, %Y}" if result.printed_date
-               else None]
-    if any(details):
-        st.caption(" | ".join(md(part) for part in details if part))
-    bought = st.date_input("Purchase date", value=st.session_state.bought, max_value=now,
-                           help="Suggested from the receipt. Change it and every date updates.")
-    if bought != st.session_state.bought:
-        st.session_state.bought = bought
-        st.session_state.rows = plan.recompute_all(st.session_state.rows, bought, now)
-        st.session_state.pop("ics", None)
+    if st.session_state.get("sample_from"):
+        if st.button("Back to upload", icon=":material/arrow_back:", key="exit_sample"):
+            start_over()
+        st.info("Recorded sample receipt · dates are calculated from today’s purchase date.")
+    planned = {row["line"] for row in st.session_state.rows}
     for problem in result.problems:
-        st.warning(problem)
-    (st.warning if result.stopped else st.info)(safe_text(result.summary))
-    show_agent_steps(result)
+        if "could not be read clearly; check them in the table" in problem:
+            continue
+        st.warning(md(problem))
+    unread = sum(line.get("is_food", False) and line["line"] not in planned for line in result.rows)
+    if unread:
+        st.caption(f"Food lines to identify: {unread}. Open ‘Review or correct a receipt item’ below.")
+    if result.stopped or not st.session_state.rows:
+        st.warning(safe_text(result.summary))
+    found = any(line.get("recalls") for line in result.rows)
+    if found:
+        show_recalls(result)
     if st.session_state.rows:
-        show_summary(now)
-        show_table(now)
-        show_morning_check(now)
-    skipped = plan.skipped_lines(result)
-    if skipped:
-        with st.expander(f"Not in the plan ({len(skipped)}): non-food and unreadable lines"):
-            for line in skipped:
-                st.markdown(f"- {md(line['raw'])}: {md(line['note'])}")
-    show_recalls(result)
+        show_priorities(now)
+    with st.expander("Review or correct a receipt item"):
+        if result.store:
+            st.caption(md(result.store))
+        if result.printed_date:
+            st.caption(f"Receipt printed {day(result.printed_date)}, {result.printed_date.year}")
+        bought = st.date_input("Purchase date", value=st.session_state.bought, max_value=now)
+        if bought != st.session_state.bought:
+            st.session_state.bought = bought
+            st.session_state.rows = plan.recompute_all(st.session_state.rows, bought, now)
+            st.session_state.pop("ics", None)
+            st.rerun()
+        show_item_editor(result, now)
     show_reminders(now)
-    show_save()
+    if pantry_store.configured():
+        show_save()
+    if st.session_state.rows:
+        with st.expander("Preview a morning check"):
+            show_morning_check(now)
+    with st.expander("Receipt details"):
+        show_summary(now)
+        if not result.stopped and st.session_state.rows:
+            st.write(safe_text(result.summary))
+        for line in result.rows:
+            if line["line"] in planned:
+                continue
+            st.caption(f"{md(line['raw'])} · {md(line['note'])}")
+        if not found:
+            show_recalls(result)
+    show_agent_steps(result)
+    if st.button("Scan another receipt", key="start_over", icon=":material/restart_alt:"):
+        start_over()
 
 
 # --------------------------------------------------------------------------- my pantry
@@ -410,56 +501,86 @@ def show_chat() -> None:
 
 # --------------------------------------------------------------------------- page
 
-st.set_page_config(page_title="Fridge Agent", page_icon=":material/kitchen:", layout="wide")
-with st.sidebar:
-    st.markdown("### Why you can trust it")
-    st.markdown("- :material/verified: Storage times come only from USDA FoodKeeper data, "
-                "never from AI memory.\n"
-                "- :material/front_hand: Nothing happens without your approval.\n"
-                "- :material/lock: Photos are not saved.")
-    st.progress(budget.share_used(today()), text="Today's demo budget used")
-    st.caption("Data: USDA FoodKeeper (version 128) and openFDA recalls. Built for MIT HODLHack.")
-
-st.title("Fridge Agent")
-st.markdown("#### One receipt photo: where to keep each food, when to eat it, and a reminder "
-            "before it goes bad.")
-STEPS = [(":material/photo_camera:", "Snap your receipt",
-          "The AI reads it, abbreviations and all."),
-         (":material/kitchen:", "Check the plan",
-          "Fridge, pantry or freezer, with use-by dates from USDA data."),
-         (":material/notifications_active:", "Approve reminders",
-          "3 days before, the day before, and \"throw it out\" after.")]
-for column, (icon, title, text) in zip(st.columns(3), STEPS):
-    with column.container(border=True):
-        st.markdown(f"{icon} **{title}**")
-        st.caption(text)
-plan_tab, pantry_tab, ask_tab = st.tabs(["Plan a receipt", "My pantry", "Ask about your food"])
-with plan_tab:
-    st.subheader("1. Upload a receipt")
-    st.caption("Your photo is sent to MIT's Parley AI service to be read and is not saved by "
-               "this app. Long numbers such as card numbers are masked in the results.")
-    photo = st.file_uploader("Receipt photo", type=["jpg", "jpeg", "png", "webp"],
-                             help="JPG, PNG or WebP, up to 10 MB.",
-                             key=f"photo-{st.session_state.get('uploads', 0)}")
-    with st.container(horizontal=True):
-        clicked_read = st.button("Read my receipt", type="primary", disabled=photo is None,
-                                 key="read")
-        clicked_sample = sample.available() and st.button(
-            "Try a sample receipt", key="sample", icon=":material/receipt_long:",
-            help="No receipt handy? See a full plan from a real receipt the agent already read.")
-        clicked_restart = st.button(
-            "Start over", key="start_over", icon=":material/restart_alt:",
-            disabled=photo is None and st.session_state.get("result") is None
-            and not st.session_state.get("chat"))
-    if clicked_read:
-        read_receipt(photo)
-    if clicked_sample:
-        try_sample()
-    if clicked_restart:
+def show_upload() -> None:
+    st.header("What should you eat first?")
+    st.write("Scan your grocery receipt for a storage plan and reminders based on USDA FoodKeeper.")
+    upload, example = st.columns([1, 1.15], gap="medium")
+    with upload:
+        st.subheader("Scan your receipt")
+        mode = st.radio("Receipt source", ["Upload photo", "Use camera"], horizontal=True,
+                        label_visibility="collapsed", key="receipt_source")
+        version = st.session_state.get("uploads", 0)
+        if mode == "Use camera":
+            photo = st.camera_input("Take a receipt photo", key=f"camera-{version}")
+        else:
+            photo = st.file_uploader("Receipt photo", type=["jpg", "jpeg", "png", "webp"],
+                                     key=f"photo-{version}", label_visibility="collapsed")
+        st.caption("Photos are sent to MIT Parley for reading. Fridge Agent does not save them.")
+        if photo is not None and mode == "Upload photo":
+            try:
+                preview = reader.prepare_image(photo.getvalue())
+            except ValueError as error:
+                st.error(str(error))
+                photo = None
+            else:
+                st.image(preview, width=150, caption="Selected receipt")
+        if st.button("Read my receipt", type="primary", disabled=photo is None, key="read"):
+            read_receipt(photo)
+            if st.session_state.get("result") is not None:
+                st.rerun()
+    with example:
+        loaded = sample.load()
+        if loaded:
+            recorded, recorded_on = loaded
+            st.subheader("Try a sample receipt")
+            kitchen.sample_scene(recorded, today())
+            if st.button("Open sample plan", icon=":material/receipt_long:", key="sample"):
+                now = today()
+                show_result(recorded, now, now, sample_from=recorded_on)
+                st.rerun()
+    if (photo is not None or st.session_state.get("chat")) and st.button(
+            "Start over", key="start_over"):
         start_over()
-    if st.session_state.get("result") is not None:
-        show_plan(st.session_state.result)
-with pantry_tab:
-    show_pantry()
-with ask_tab:
+
+
+st.set_page_config(page_title="Fridge Agent", page_icon=":material/kitchen:", layout="centered",
+                   initial_sidebar_state="collapsed")
+st.html("""
+<style>
+.grocery-list {list-style:none; padding:0; margin:0}
+.grocery-list li {display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:0}
+.grocery-list strong {font-weight:600; overflow-wrap:anywhere}
+.grocery-list strong::first-letter {text-transform:uppercase}
+.grocery-list {background:#fffdf8; color:#20382b; border:1px solid #dddcd1;
+    border-radius:.75rem; padding:0 1rem; margin-bottom:.5rem}
+.grocery-list li {padding:.7rem 0}
+.grocery-list li+li {border-top:1px solid #e4e4d9}
+.grocery-list strong,.grocery-list small {display:block}
+.grocery-list small {color:#526357}
+.grocery-list span {white-space:nowrap; font-weight:600; color:#305a40}
+.grocery-list.soon span {color:#835310}
+.grocery-list.past span {color:#94392e}
+</style>
+""")
+st.html(kitchen.ASSETS / "kitchen.css")
+st.title("Fridge Agent")
+pantry_enabled = pantry_store.configured() or bool(st.query_params.get("pantry"))
+labels = ["Receipt", "My pantry", "Ask about your food"] if pantry_enabled else [
+    "Receipt", "Ask about your food"]
+tabs = st.tabs(labels)
+with tabs[0]:
+    result = st.session_state.get("result")
+    if result is None:
+        show_upload()
+    else:
+        show_plan(result)
+if pantry_enabled:
+    with tabs[1]:
+        show_pantry()
+with tabs[-1]:
     show_chat()
+with st.sidebar:
+    st.markdown("### About Fridge Agent")
+    st.write("Storage guidance from USDA FoodKeeper. Possible recall matches from openFDA.")
+    st.caption("Calendar reminders are created when you approve your plan.")
+    st.progress(budget.share_used(today()), text="Today's demo budget used")
