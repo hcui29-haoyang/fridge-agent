@@ -9,8 +9,8 @@ calendar file of reminders once you approve them.
 
 ## Set up
 
-You need Python 3.12 and Git. Clone the repo (the URL changes if it moves to another
-account), make a virtual environment, install, and create your secrets file.
+You need Python 3.12 and Git. Clone the repo, make a virtual environment, install, and
+create your secrets file.
 
 Windows (PowerShell). Clone into a short folder such as `C:\code`: Streamlit's package has
 deeply nested files that can pass Windows' 260-character path limit inside long folders.

@@ -34,17 +34,20 @@ fix what our red team finds, present again.
 
 ## 2. Next steps, in order
 
-### 2.1 Deploy on Streamlit Community Cloud (the teammate who deploys)
+### 2.1 Deploy on Streamlit Community Cloud (the repo owner, Thursday)
 
-1. **Get the repo.** The current owner transfers it to you: on GitHub open the repo, then
-   **Settings > General > Danger Zone > Transfer ownership**, and type your username. Do
-   this before deploying, because the app is tied to the account that owns the repo.
-2. **Create the app.** At [share.streamlit.io](https://share.streamlit.io), sign in with
-   GitHub, choose **Create app > Deploy a public app from GitHub**, then repository
-   `<you>/fridge-agent`, branch `main`, main file `app.py`. Pick a short app URL.
-3. **Advanced settings:** Python **3.12**. Under **Secrets**, paste the lines below with
-   **your own** Parley key (parley.mit.edu > Parley API). Never share keys or put them in
-   chat, docs or GitHub.
+The repo owner deploys; teammates become GitHub collaborators and change the app by
+pushing code. **Do not transfer the repo:** the app is tied to the owner's repo, and the
+URL submitted on Canvas must keep working through Friday.
+
+1. **Create the app.** At [share.streamlit.io](https://share.streamlit.io), sign in with the
+   GitHub account that owns the repo, choose **Create app > Deploy a public app from
+   GitHub**, then repository `hcui29-haoyang/fridge-agent`, branch `main`, main file
+   `app.py`. Pick a short app URL.
+2. **Advanced settings:** Python **3.12**. Under **Secrets**, the owner pastes the lines
+   below with their own Parley key (parley.mit.edu > Parley API). The app spends that
+   key's credits, limited by the daily cap. Never send keys to anyone or put them in chat,
+   docs or GitHub.
 
    ```toml
    PARLEY_API_KEY = "your-own-key"
@@ -54,17 +57,26 @@ fix what our red team finds, present again.
    DAILY_TOKEN_BUDGET = "1500000"
    ```
 
-4. **Deploy** and wait for the build (a few minutes).
-5. **Check it as a stranger would:** open the URL on a phone in a private window. Upload a
+3. **Deploy** and wait for the build (a few minutes).
+4. **Check it as a stranger would:** open the URL on a phone in a private window. Upload a
    receipt, check the table, click **Approve reminders**, download the calendar file, and
    add it to the phone's calendar.
-6. **Share the URL** in the team chat; it goes on Canvas with the video.
+5. **Add teammates as collaborators:** on GitHub open the repo, then **Settings >
+   Collaborators > Add people**. From then on, every push to `main` updates the live app
+   within a minute or two, so run `python -m pytest` before pushing.
+6. **Share the URL** in the team chat; it goes on Canvas with the video. Check the key's
+   credit balance before Friday's demo.
+
+Only the app's manager in Streamlit Cloud can change its secrets, read its logs or reboot
+it. Teammates who can push to the repo may be able to manage it from their own Streamlit
+account; otherwise they ask the owner.
 
 If something goes wrong, open **Manage app > Logs**:
 
 - "PARLEY_API_KEY is not set": the secrets are missing. Fix them, then **Reboot app**.
 - "The AI service did not answer": the key is wrong, Parley is down, or the credits are
-  used up. Switching to a teammate's key in the secrets is the fallback.
+  used up. The fallback is another teammate's key, which that teammate enters in the
+  secrets themselves.
 - "The demo budget is used up for today": raise `DAILY_TOKEN_BUDGET` in the secrets, or
   wait. The counter also resets when the app restarts.
 
@@ -220,7 +232,7 @@ USDA data" rather than guess, and on a tie picks the food that spoils fastest.
 ## 5. Rules
 
 - Keys live only in `.streamlit/secrets.toml` (git-ignored) and in Streamlit Cloud's
-  secrets. Everyone uses their own key.
+  secrets. Nobody sends a key to anyone; whoever runs a paid script uses their own.
 - No receipt photos in this public repo.
 - Nothing outward happens without the user's Approve click.
 - Before every push: `python -m pytest` passes, and `git grep -n "sk-"` finds no key.
