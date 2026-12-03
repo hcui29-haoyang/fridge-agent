@@ -11,6 +11,7 @@ from datetime import date, datetime
 
 from agent import tools
 from food import calendar_file, expiry, foodkeeper, matcher
+from web.receipt_rows import editable_row
 
 EDITABLE = ("remind", "item", "place", "opened", "package_date")
 COLUMNS = ("remind", "item", "status", "use_by", "place", "opened", "package_date",
@@ -39,17 +40,6 @@ def as_date(value) -> date | None:
 def rows_from_result(result) -> list[dict]:
     """Editable rows for the lines the agent looked up (food lines)."""
     return [editable_row(line) for line in result.rows if "usda_match" in line]
-
-
-def editable_row(line: dict) -> dict:
-    """Start an editable food line, including an unread line the user identifies."""
-    name = line.get("name") or line.get("raw") or "Unnamed item"
-    return {"line": line["line"], "item": name, "matched_name": tools.clean_name(name),
-            "usda_id": line.get("usda_id"), "usda_match": line.get("usda_match"),
-            "place": line.get("place"), "opened": False, "package_date": None,
-            "use_by": line.get("use_by"), "days_left": line.get("days_left"),
-            "note": line.get("note", ""), "recall": bool(line.get("recalls")),
-            "remind": line.get("use_by") is not None, "tips": line.get("tips", "")}
 
 
 def skipped_lines(result) -> list[dict]:

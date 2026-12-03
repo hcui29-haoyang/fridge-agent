@@ -23,6 +23,7 @@ from agent.run import run_agent
 from food import calendar_file, expiry, foodkeeper, recalls
 from storage import pantry as pantry_store
 from web import budget, kitchen, plan, sample
+from web.receipt_rows import editable_row
 
 MAX_UPLOAD_MB = 10
 MAX_PREVIEW_DAYS = 60
@@ -115,7 +116,7 @@ def show_item_editor(result, now: date) -> None:
     number = st.selectbox("Receipt line", ordered, key="review_line",
                           format_func=lambda n: f"{n + 1}. {lines[n]['raw']}")
     index = next((i for i, row in enumerate(rows) if row["line"] == number), None)
-    row = rows[index] if index is not None else plan.editable_row(lines[number])
+    row = rows[index] if index is not None else editable_row(lines[number])
     products = {p["id"]: p["label"] for p in foodkeeper.load_products()}
     choices = [None, *sorted(products, key=products.get)]
     suffix = f"{number}-{st.session_state.get('edit_version', 0)}"
