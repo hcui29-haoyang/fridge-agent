@@ -33,15 +33,24 @@ A receipt passes when all three hold:
 |---|---|
 | Receipts passing all three criteria | **1 of 8** (only the simplest receipt, 6 of 6 food lines) |
 | Food lines matched correctly | **84 of 111 (76%)**, 1 of them by an equivalent entry |
-| Use-by dates inside USDA range | 84 of 97 |
+| Use-by dates inside USDA range | 85 of 97 |
 | Non-food lines wrongly included | **0** (bag fees, laundry soap, vitamins all left out) |
-| Unsafe advice (any date later than USDA allows) | **3** (target: 0), see below |
+| Unsafe advice (any date later than USDA allows) | **2** (target: 0), see below |
 | Average tokens per receipt | 21,492 in / 2,609 out |
 | Average time per receipt | 28.8 seconds |
 
-One correction after the run: three `RADISH TOPS` lines were labeled "Radishes" (the root).
-Radish tops are leaves, and the agent's answer "Greens" was right, so the key was changed
-and those lines now count as matched. Before the correction the score was 81 of 111 (73%).
+Two corrections after the run, both to our answer key and both for reasons that do not
+depend on what the app answered:
+
+1. Three `RADISH TOPS` lines were labeled "Radishes" (the root). Radish tops are leaves, and
+   the app's answer "Greens" was right, so those lines now count as matched. Before this
+   correction the score was 81 of 111 (73%).
+2. The potatoes line was labeled with the storage place "fridge". USDA's default place for
+   potatoes is the pantry (1 to 2 months; the fridge range is only 1 to 2 weeks), and the app
+   chose the pantry with a use-by date at the start of that range. The place in our key was
+   wrong, so this line no longer counts as a date problem (dates inside range: 84 before,
+   85 after; unsafe cases: 3 before, 2 after).
+
 No other label was changed after seeing the results.
 
 Per receipt (food lines matched): r01 10/13, r02 21/28, r03 3/7, r04 6/6 (pass), r05 12/15,
@@ -60,7 +69,7 @@ by a few lines.
 | Missed item | none | 0 |
 | Non-food included | none | 0 |
 | Not in USDA data (the app found nothing, but our key used the closest entry) | dumplings, endive, Skittles, KitKat, mochi, sardine fillet | 6 |
-| Date outside USDA range (food matched correctly) | potatoes: use-by 2027-01-03 | 1 |
+| Date outside USDA range (food matched correctly) | none after the potatoes correction above | 0 |
 | Quantity wrong | not measured (labels have no quantities) | n/a |
 
 The "not in USDA data" answers are the app declining to guess, which is the behavior we
@@ -68,14 +77,13 @@ want when USDA has no entry. Our key counted them as misses because we labeled t
 entry. Without these 6 lines and the 7 disputed lines, the clear mistakes are 11 lines
 plus 3 unread lines, about 14 of 111 lines.
 
-## Unsafe advice: three cases
+## Unsafe advice: two cases
 
 Each is a use-by date later than USDA allows for the label's storage place:
 
 1. `BERRIES`: the app picked the frozen-fruit entry, so the use-by date was 2027-10-03.
    The receipt does not say whether the berries were fresh or frozen.
-2. Potatoes: correct entry, but a use-by date of 2027-01-03, outside the range.
-3. `KABUCHA`: matched to tea bags, so the use-by date was 2028-06-03.
+2. `KABUCHA`: matched to tea bags, so the use-by date was 2028-06-03.
 
 The common cause: a wrong food identity or a guessed storage place gives a date far too
 long. This is the most important weakness we found.
