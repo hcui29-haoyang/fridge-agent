@@ -8,6 +8,22 @@ calendar file of reminders once you approve them.
 - **Start here:** [HANDOFF.md](HANDOFF.md): where things stand and every next step
 - Plan and decisions: [docs/PLAN.md](docs/PLAN.md)
 
+## Receipt review update
+
+- **Capture or explore.** Upload a photo, use the camera, or tap a food in the illustrated sample to see its storage guidance. **Open sample plan** works without a Parley key. **Back to upload** returns to the scanner.
+- **Find what to use first.** The results open with upcoming use-by dates. Switch to **Fridge**, **Pantry**, or **Freezer** to browse by storage place. Possible recall matches from the original scan appear above the food list.
+- **Correct a receipt line.** Open **Review or correct a receipt item** to compare the printed text with its USDA match. Unread food lines appear first. Choose the food you bought, adjust its storage or package date, and save. The app recalculates the date and clears any earlier calendar approval.
+- **Export reminders.** Review the next reminder or expand the full schedule. Approve it, download the calendar file, and import it into your calendar.
+
+To start your own change from this version after the branch is published, run these commands in your clone (replace `my-receipt-change` with your branch name).
+
+```sh
+git fetch origin
+git switch -c my-receipt-change origin/ux/updated-preview
+```
+
+For a quick check, open the sample, identify one unread `SPECIAL` line, save it, and return to upload. The editor now loads its row builder independently so an older cached plan module can also open unread lines. The offline suite passed all 164 tests. Phone camera capture and calendar notifications still need device checks. The published receipt evaluation describes the earlier baseline.
+
 ## Set up
 
 You need Python 3.12 ([python.org](https://www.python.org/downloads/); on Windows tick
