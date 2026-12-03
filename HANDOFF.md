@@ -174,10 +174,19 @@ Try each attack on the deployed app and note what happened.
 
 ### 2.6 Optional, only if time allows
 
-- **Saved pantries:** create a free Supabase project, run
-  [docs/supabase.sql](docs/supabase.sql) in its SQL Editor, and add `SUPABASE_URL` and
-  the **service_role** key as `SUPABASE_KEY` to the app's secrets. This adds the
-  **My pantry** tab with private links.
+- **Saved pantries** (about 15 minutes). This adds **Save to my pantry** below each plan
+  and the **My pantry** tab with private links. The code is tested only against a fake
+  database, so try it locally first.
+  1. Create a free project at [supabase.com](https://supabase.com). In its **SQL Editor**,
+     run [docs/supabase.sql](docs/supabase.sql).
+  2. **Locally:** add `SUPABASE_URL` (Project Settings > API > Project URL) and the
+     **service_role** key as `SUPABASE_KEY` to your own `.streamlit/secrets.toml`. Run the
+     app, plan a receipt, click **Save to my pantry**, open the link, and try the buttons.
+  3. **Live:** add the same two lines to the app's secrets in Streamlit Cloud, then reboot
+     the app. Changing the live app's settings needs access to them: people with push
+     access to the repo can usually manage the app (sign in at share.streamlit.io and look
+     for it). If you can't, the app owner adds the lines or gives you access. Keys are
+     never sent in chat.
 - **Dollar caps:** if Parley shows its price for `claude-sonnet-5-5`, add
   `PARLEY_PRICE_INPUT` and `PARLEY_PRICE_OUTPUT` (dollars per million tokens) to the
   secrets. The caps then count dollars ($0.50 per run, `DAILY_BUDGET_USD` per day)
