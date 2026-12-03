@@ -1,0 +1,118 @@
+receipt,purchase_date,line,line_text,food,usda_id,place,notes
+r01.jpg,2026-12-03,1,SIG BEEF BROTH,yes,485,fridge,
+r01.jpg,2026-12-03,2,SPAM BACON,yes,79,fridge,bacon strips per user; 107 if fully cooked
+r01.jpg,2026-12-03,3,BIBIGO SAUCE KOREA,yes,559,pantry,Korean hot sauce per user
+r01.jpg,2026-12-03,4,OS BBL OOLONG TEA,yes,none,,UNSURE: bottled tea drink; USDA lists tea bags not bottled tea
+r01.jpg,2026-12-03,5,BMBLE BEE CRABMT,yes,619,pantry,UNSURE: canned crab meat; 155 is pasteurized crab
+r01.jpg,2026-12-03,6,LUC EGGS LARGE A,yes,21,fridge,
+r01.jpg,2026-12-03,7,V CRNR WHOLE MILK,yes,27,fridge,dated by the package
+r01.jpg,2026-12-03,8,CROISSANT ALL,yes,204,pantry,UNSURE: 2 entries could fit 204 or 195
+r01.jpg,2026-12-03,9,WATERMELON BOWL MD,yes,179,fridge,UNSURE: cut watermelon in a bowl; whole watermelon is 495
+r01.jpg,2026-12-03,10,BANANAS GREEN,yes,251,fridge,ripens on the counter; weighed item
+r01.jpg,2026-12-03,11,2@ HOUSE FOODS TOFU,yes,168,fridge,qty 2
+r01.jpg,2026-12-03,12,LARGE FUJI APPLES,yes,248,fridge,weighed item
+r01.jpg,2026-12-03,13,ONIONS GREEN ORG,yes,295,fridge,
+r02.jpg,2026-12-03,1,DUMPLINGS PORK AND GINGE,yes,330,freezer,UNSURE: frozen dumplings; closest entry
+r02.jpg,2026-12-03,2,SLCD HAM ROSEMARY,yes,515,fridge,
+r02.jpg,2026-12-03,3,ENDIVE BELGIAN WHITE & R,yes,287,fridge,UNSURE: closest entry is Greens
+r02.jpg,2026-12-03,4,SLCD RST BEEF COLUMBUS,yes,192,fridge,
+r02.jpg,2026-12-03,5,BBQ CUT SALMON,yes,146,fridge,
+r02.jpg,2026-12-03,6,SUNFLOWER SEED SPREAD,yes,466,pantry,no exact USDA entry; closest nut butter
+r02.jpg,2026-12-03,7,TOMATOES ON THE VINE ORG,yes,306,pantry,
+r02.jpg,2026-12-03,8,BLUEBERRIES 11OZ,yes,254,fridge,
+r02.jpg,2026-12-03,9,LEMON BAG 1LB,yes,256,fridge,
+r02.jpg,2026-12-03,10,MUSHROOMS WHITE BUTTON 1,yes,292,fridge,
+r02.jpg,2026-12-03,11,HONEY ORG UNFILTERED SQU,yes,345,pantry,
+r02.jpg,2026-12-03,12,SNOWDONIA TRUFFLE TROVE,yes,3,fridge,hard cheese with truffle
+r02.jpg,2026-12-03,13,YOGURT GREEK PLAIN 5.3 O,yes,33,fridge,
+r02.jpg,2026-12-03,14,PEAS SUGAR SNAP 12 OZ,yes,273,fridge,
+r02.jpg,2026-12-03,15,PEPPERS BELL TRICOLOR OR,yes,296,fridge,
+r02.jpg,2026-12-03,16,BLACK PEPPERCORNS GRNDR,yes,237,pantry,whole peppercorns in a grinder; ground pepper would be 469
+r02.jpg,2026-12-03,17,YOGURT GREEK PLAIN 5.3 O,yes,33,fridge,
+r02.jpg,2026-12-03,18,YOGURT GREEK PLAIN 5.3 O,yes,33,fridge,
+r02.jpg,2026-12-03,19,AVOCADO BAG HASS 4CT,yes,250,fridge,
+r02.jpg,2026-12-03,20,EVERYTHING BAGELS,yes,449,pantry,fresh baked; frozen would be 450
+r02.jpg,2026-12-03,21,YOGURT GREEK APRICOT/MAN,yes,33,fridge,
+r02.jpg,2026-12-03,22,TORTILLAS FLOUR CARB SAV,yes,196,pantry,
+r02.jpg,2026-12-03,23,ONIONS RED JUMBO EACH,yes,294,fridge,
+r02.jpg,2026-12-03,24,ONIONS RED JUMBO EACH,yes,294,fridge,
+r02.jpg,2026-12-03,25,ORGANIC SOY BEVERAGE ORI,yes,421,fridge,dated by the package; 408 could also fit
+r02.jpg,2026-12-03,26,YOGURT ORG PLAIN 32 OZ W,yes,33,fridge,
+r02.jpg,2026-12-03,27,MILK GALLON WHOLE,yes,27,fridge,dated by the package
+r02.jpg,2026-12-03,28,HERB ROSEMARY 1 OZ,yes,511,fridge,
+r03.jpg,2026-12-03,1,SKITTLES,yes,380,pantry,candy; closest entry is gummy fruit snacks
+r03.jpg,2026-12-03,2,GG MILK,yes,27,fridge,dated by the package
+r03.jpg,2026-12-03,3,GG VEGETABLE,yes,372,pantry,UNSURE: probably canned vegetables; check the package
+r03.jpg,2026-12-03,4,PF BREAD,yes,195,pantry,PF = Pepperidge Farm
+r03.jpg,2026-12-03,5,BERRIES,yes,253,fridge,UNSURE: type of berry not printed
+r03.jpg,2026-12-03,6,PEPPERIDGE,yes,200,pantry,Pepperidge Farm cookies per user
+r03.jpg,2026-12-03,7,LAYS,yes,392,pantry,
+r03.jpg,2026-12-03,8,TARGET BAG,no,,,
+r03.jpg,2026-12-03,9,Bag Fee,no,,,
+r04.jpg,2026-12-03,1,AH LAUNDRY,no,,,taxable X item
+r04.jpg,2026-12-03,2,SV B12 300CT,no,,,vitamin supplement
+r04.jpg,2026-12-03,3,BANANAS 2.00 lb @ 1.00 lb,yes,251,fridge,weighed item
+r04.jpg,2026-12-03,4,BANANAS 4.83 lb @ 1.00 lb,yes,251,fridge,weighed item
+r04.jpg,2026-12-03,5,BANANAS 4.03 lb @ 1.00 lb,yes,251,fridge,weighed item
+r04.jpg,2026-12-03,6,GS DS,no,,,UNSURE: taxable X item; probably dish soap
+r04.jpg,2026-12-03,7,PEACHES,yes,266,fridge,
+r04.jpg,2026-12-03,8,PEACHES 10 AT 1 FOR 0.82,yes,266,fridge,10 peaches
+r04.jpg,2026-12-03,9,GV WHOLE GAL,yes,27,fridge,dated by the package
+r04.jpg,2026-12-03,10,CKOUT BAGFEE,no,,,
+r05.jpg,2026-12-03,1,ACTIVIA,yes,33,fridge,
+r05.jpg,2026-12-03,2,CHOC COOKIE,yes,199,pantry,UNSURE: soft or crispy cookie
+r05.jpg,2026-12-03,3,KIT KAT BARS,yes,216,pantry,no exact USDA entry; closest solid chocolate
+r05.jpg,2026-12-03,4,BLUEBRY ACAI,yes,none,,UNSURE: unclear product
+r05.jpg,2026-12-03,5,CUCUMBERS,yes,283,fridge,
+r05.jpg,2026-12-03,6,OTTAVIO 3L,yes,227,pantry,UNSURE: brand only; probably olive oil
+r05.jpg,2026-12-03,7,EGGS 2.5 DZ,yes,21,fridge,
+r05.jpg,2026-12-03,8,EGGS 2.5 DZ,yes,21,fridge,
+r05.jpg,2026-12-03,9,LECLERC30X30,yes,200,pantry,Leclerc Celebration chocolate butter cookies per user
+r05.jpg,2026-12-03,10,LEAN GR BEEF,yes,43,fridge,
+r05.jpg,2026-12-03,11,HOMO MILK,yes,27,fridge,dated by the package
+r05.jpg,2026-12-03,12,CHERRIES,yes,483,fridge,2 entries could fit 483 or 252
+r05.jpg,2026-12-03,13,BANANAS,yes,251,fridge,
+r05.jpg,2026-12-03,14,BANANAS,yes,251,fridge,
+r05.jpg,2026-12-03,15,CARA CARA,yes,256,fridge,orange variety
+r06.jpg,2026-12-03,1,CHEESECAKE CONES,yes,198,fridge,UNSURE: frozen dessert; closest entry
+r06.jpg,2026-12-03,2,CHEESECAKE CONES,yes,198,fridge,UNSURE: frozen dessert; closest entry
+r06.jpg,2026-12-03,3,MOCHI GREEN TEA,yes,317,freezer,UNSURE: mochi ice cream; closest entry
+r06.jpg,2026-12-03,4,POTATO CHIPS BUTTER GARL,yes,392,pantry,
+r06.jpg,2026-12-03,5,LEEKS TRIMMED 2CT,yes,289,fridge,
+r06.jpg,2026-12-03,6,RICE CAKES KOREAN TTEOK,yes,none,,tteok; no USDA entry
+r06.jpg,2026-12-03,7,APRICOTS APRIUM 1 LB,yes,249,fridge,aprium is an apricot-plum hybrid
+r06.jpg,2026-12-03,8,SPICE GROUND CUMIN 1.7OZ,yes,473,pantry,
+r06.jpg,2026-12-03,9,ONIONS SWEET JUMBO EACH,yes,294,fridge,
+r06.jpg,2026-12-03,10,PEPPER JALAPENO EACH,yes,548,fridge,5 @ $0.29
+r07.jpg,2026-12-03,1,TRILLIUMLEAF,yes,none,,UNSURE: brand only; unclear product
+r07.jpg,2026-12-03,2,FREYBE ASST,yes,516,fridge,Freybe assorted deli salami/sausage per user
+r07.jpg,2026-12-03,3,BLUEBERRIES,yes,254,fridge,
+r07.jpg,2026-12-03,4,GRLC SAUSAGE,yes,103,fridge,UNSURE: 2 entries could fit 103 or 323
+r07.jpg,2026-12-03,5,BEEF RIBS,yes,42,fridge,
+r07.jpg,2026-12-03,6,SAUSAGE,yes,322,fridge,UNSURE: raw or cooked not printed
+r07.jpg,2026-12-03,7,SH BOK CHOY,yes,275,fridge,
+r07.jpg,2026-12-03,8,SHEEP YOGURT,yes,33,fridge,
+r07.jpg,2026-12-03,9,31/40 RAW,yes,151,fridge,raw shrimp; probably sold frozen
+r07.jpg,2026-12-03,10,DRIED TOMATO,yes,397,pantry,UNSURE: jar or bag
+r07.jpg,2026-12-03,11,SARDINEFILET,yes,619,pantry,UNSURE: canned or fresh
+r07.jpg,2026-12-03,12,MACKAREL,yes,146,fridge,UNSURE: fresh; smoked or canned
+r07.jpg,2026-12-03,13,BANANAS,yes,251,fridge,
+r07.jpg,2026-12-03,14,GODIVA MSTR,yes,216,pantry,Godiva chocolates per user; closest solid chocolate
+r07.jpg,2026-12-03,15,ROTI CHICKEN,yes,141,fridge,
+r07.jpg,2026-12-03,16,KS SKIPJACK,yes,618,pantry,canned tuna
+r07.jpg,2026-12-03,17,LIMES 3 LB.,yes,256,fridge,
+r07.jpg,2026-12-03,18,GREEN GRAPES,yes,261,fridge,
+r07.jpg,2026-12-03,19,POTATOES,yes,297,fridge,
+r08.jpg,2026-12-03,1,RADISH TOPS,yes,287,fridge,
+r08.jpg,2026-12-03,2,RADISH TOPS,yes,287,fridge,
+r08.jpg,2026-12-03,3,RADISH TOPS,yes,287,fridge,
+r08.jpg,2026-12-03,4,TAKIS CRUNCHY FAJI,yes,392,pantry,UNSURE: tortilla chips; closest entry
+r08.jpg,2026-12-03,5,GREEN LEAF LETTUCE,yes,291,fridge,
+r08.jpg,2026-12-03,6,FC BUTTER SCOTCH,yes,none,,"Food Club butterscotch baking chips per user; not chocolate, no USDA entry"
+r08.jpg,2026-12-03,7,AMERICAN YAM,yes,422,pantry,weighed item
+r08.jpg,2026-12-03,8,BULSAUC FRIED RAMN,yes,335,pantry,UNSURE: instant noodles; closest entry
+r08.jpg,2026-12-03,9,SY HABANERO LIME S,yes,559,pantry,UNSURE: probably habanero lime sauce
+r08.jpg,2026-12-03,10,KABUCHA,yes,303,fridge,UNSURE: probably kabocha squash
+r08.jpg,2026-12-03,11,FC BUTTER SCOTCH,yes,none,,"Food Club butterscotch baking chips per user; not chocolate, no USDA entry"
+r08.jpg,2026-12-03,12,TTBUNAGI KBYK 20OZ,yes,148,fridge,UNSURE: unagi kabayaki; usually sold frozen
+r08.jpg,2026-12-03,13,PURPLE PLUM,yes,266,fridge,price printed 99.99
