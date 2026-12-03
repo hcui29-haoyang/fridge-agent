@@ -47,7 +47,10 @@ def md(text) -> str:
 def safe_text(text) -> str:
     """Model output without links or images, so injected text cannot add any."""
     text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", str(text or ""))
-    return re.sub(r"https?://\S+", "[link removed]", text)
+    # Markdown also turns "www." addresses, mailto: and e-mail addresses into links, and
+    # protocols in any letter case, so strip those too.
+    text = re.sub(r"(?i)\b(?:https?|ftp)://\S+|\bwww\.\S+|\bmailto:\S+", "[link removed]", text)
+    return re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "[link removed]", text)
 
 
 def day(value: date) -> str:

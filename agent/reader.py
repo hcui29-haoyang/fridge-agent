@@ -20,6 +20,7 @@ from agent.tools import clean_name
 
 MAX_BYTES = 10 * 1024 * 1024     # uploads above 10 MB are refused
 MAX_SIDE = 2000                  # pixels: enough for receipt print, keeps requests small
+MAX_PIXELS = 50_000_000          # a tiny PNG can hold 100M+ flat pixels and need ~1 GB to decode
 MAX_LINES = 80
 MAX_WORDS = 6
 
@@ -38,11 +39,18 @@ def prepare_image(data: bytes) -> bytes:
     if len(data) > MAX_BYTES:
         raise ValueError("The photo is larger than 10 MB; please upload a smaller one.")
     from PIL import Image, ImageOps
+    unreadable = "This file could not be read as a photo; upload a JPG or PNG."
     try:
-        image = Image.open(io.BytesIO(data))
-        image.load()
+        image = Image.open(io.BytesIO(data))     # reads the header only
     except Exception:   # not an image, a damaged file, or an absurdly large one
-        raise ValueError("This file could not be read as a photo; upload a JPG or PNG.") from None
+        raise ValueError(unreadable) from None
+    if image.width * image.height > MAX_PIXELS:  # check before decoding, which is what costs memory
+        raise ValueError("The photo has too many pixels (over 50 megapixels); "
+                         "please upload a smaller one.")
+    try:
+        image.load()
+    except Exception:
+        raise ValueError(unreadable) from None
     image = ImageOps.exif_transpose(image).convert("RGB")
     image.thumbnail((MAX_SIDE, MAX_SIDE))
     out = io.BytesIO()

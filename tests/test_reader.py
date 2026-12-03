@@ -47,6 +47,15 @@ def test_unusable_uploads_are_refused():
         reader.prepare_image(b"0" * (reader.MAX_BYTES + 1))
 
 
+def test_photos_with_too_many_pixels_are_refused_before_decoding():
+    # A flat 8000 x 8000 PNG is a few KB but would need hundreds of MB to decode.
+    out = io.BytesIO()
+    Image.new("L", (8000, 8000), 255).save(out, "PNG")
+    assert len(out.getvalue()) < 1_000_000
+    with pytest.raises(ValueError, match="too many pixels"):
+        reader.prepare_image(out.getvalue())
+
+
 def test_the_reader_call_sends_the_photo_and_no_tools():
     result, chat = read("```json\n" + json.dumps(READING) + "\n```")
     request = chat.requests[0]
