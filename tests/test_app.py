@@ -187,3 +187,20 @@ def test_saving_a_printed_date_updates_the_plan_and_requires_new_approval():
     assert milk["use_by"] == when.isoformat() and milk["remind"]
     assert "ics" not in page.session_state
     assert not any(widget.label == "Printed date" for widget in page.date_input)
+
+
+def test_sample_foods_and_storage_filters_reflect_the_same_plan():
+    page = app().run()
+    scene = next(e.proto.body for e in page.get("html") if '<figure class="sample-scene"' in e.proto.body)
+    assert all(f">{name}</summary>" in scene for name in ["Potatoes", "Zucchini", "Bananas"])
+    assert "ripe fruit" in scene
+    page.button(key="sample").click().run()
+    rows = page.session_state["rows"]
+    page.pills(key="food_view").select("pantry").run()
+    assert not page.exception
+    shelf = next(e.proto.body for e in page.get("html") if 'class="storage-shelf' in e.proto.body)
+    assert "potatoes" in shelf and "zucchini" not in shelf
+    page.pills(key="food_view").select("freezer").run()
+    assert not page.exception
+    assert any("No items assigned to the freezer" in e.value for e in page.caption)
+    assert page.session_state["rows"] == rows and "ics" not in page.session_state

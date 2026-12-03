@@ -23,7 +23,7 @@ from agent import llm, reader
 from agent.run import run_agent
 from food import calendar_file, expiry, recalls
 from storage import pantry as pantry_store
-from web import budget, plan, sample
+from web import budget, kitchen, plan, sample
 
 MAX_UPLOAD_MB = 10
 MAX_PREVIEW_DAYS = 60
@@ -187,8 +187,19 @@ def show_priorities(now: date) -> None:
     if past:
         st.subheader("Past the use-by date")
         food_list(past, "past")
-    st.subheader("Eat first")
-    if upcoming:
+    st.subheader("Your groceries")
+    counts = {place: sum(row["place"] == place for row in rows)
+              for place in ("fridge", "pantry", "freezer")}
+    labels = {"priority": "Eat first", **{
+        place: f"{plan.PLACE_LABELS[place].title()} · {count}"
+        for place, count in counts.items()}}
+    if any(row["place"] is None for row in rows):
+        labels["unassigned"] = "Unassigned"
+    view = st.pills("Browse foods", list(labels), default="priority", required=True,
+                    format_func=labels.get, key="food_view", label_visibility="collapsed")
+    if view != "priority":
+        kitchen.show_shelf(rows, view, now)
+    elif upcoming:
         first_day = upcoming[0]["use_by"]
         food_list(soon or [row for row in upcoming if row["use_by"] == first_day],
                   "soon" if soon else "later")
@@ -461,7 +472,7 @@ def show_chat() -> None:
 def show_upload() -> None:
     st.header("What should you eat first?")
     st.write("Scan your grocery receipt for a storage plan and reminders based on USDA FoodKeeper.")
-    upload, example = st.columns([3, 2], gap="large")
+    upload, example = st.columns([1, 1.15], gap="medium")
     with upload:
         st.subheader("Scan your receipt")
         mode = st.radio("Receipt source", ["Upload photo", "Use camera"], horizontal=True,
@@ -490,12 +501,7 @@ def show_upload() -> None:
         if loaded:
             recorded, recorded_on = loaded
             st.subheader("Try a sample receipt")
-            items = [line for line in recorded.rows if line.get("place") and line.get("name")]
-            lines = "".join(
-                f'<li><strong>{escape(row["name"])}</strong><span>{escape(row["place"])}</span></li>'
-                for row in items[:3])
-            st.html(f'<div class="receipt-slip"><small>FOOD / STORAGE</small>'
-                    f'<ul>{lines}</ul></div>')
+            kitchen.sample_scene(recorded, today())
             if st.button("Open sample plan", icon=":material/receipt_long:", key="sample"):
                 now = today()
                 show_result(recorded, now, now, sample_from=recorded_on)
@@ -509,16 +515,10 @@ st.set_page_config(page_title="Fridge Agent", page_icon=":material/kitchen:", la
                    initial_sidebar_state="collapsed")
 st.html("""
 <style>
-.receipt-slip {background:#edf2e8; padding:1.1rem 1.2rem; color:#243f32;
-    border-top:3px solid #486950; border-bottom:1px dashed #81917e; margin-bottom:.3rem}
-.receipt-slip small {font:600 .72rem/1.4 monospace; letter-spacing:.12em}
-.receipt-slip ul,.grocery-list {list-style:none; padding:0; margin:0}
-.receipt-slip ul {margin-top:.6rem}
-.receipt-slip li,.grocery-list li {display:flex; align-items:center;
-    justify-content:space-between; gap:1rem; margin:0; padding:.5rem 0}
-.receipt-slip li {border-top:1px dashed #b9c7b4; font-size:.92rem}
-.receipt-slip strong,.grocery-list strong {font-weight:600; overflow-wrap:anywhere}
-.receipt-slip strong::first-letter,.grocery-list strong::first-letter {text-transform:uppercase}
+.grocery-list {list-style:none; padding:0; margin:0}
+.grocery-list li {display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:0}
+.grocery-list strong {font-weight:600; overflow-wrap:anywhere}
+.grocery-list strong::first-letter {text-transform:uppercase}
 .grocery-list {background:#fffdf8; color:#20382b; border:1px solid #dddcd1;
     border-radius:.75rem; padding:0 1rem; margin-bottom:.5rem}
 .grocery-list li {padding:.7rem 0}
@@ -530,6 +530,7 @@ st.html("""
 .grocery-list.past span {color:#94392e}
 </style>
 """)
+st.html(kitchen.ASSETS / "kitchen.css")
 st.title("Fridge Agent")
 pantry_enabled = pantry_store.configured() or bool(st.query_params.get("pantry"))
 labels = ["Receipt", "My pantry", "Ask about your food"] if pantry_enabled else [

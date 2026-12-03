@@ -1,0 +1,25 @@
+.sample-scene {position:relative; container-type:inline-size; margin:0; color:#243a2c;
+    background:#faf7ed; border-radius:16px; overflow:hidden}
+.sample-scene img {display:block; width:100%; height:auto}
+.sample-scene summary {position:absolute; top:33cqw; transform:translateX(-50%);
+    display:grid; align-content:center; min-height:44px; padding:0 .7em;
+    color:#fff; background:#244133; border:1px solid #ffffffa6;
+    box-shadow:0 2px 8px #1c261b44; border-radius:30px; cursor:pointer;
+    font:600 clamp(.72rem,3.4cqw,.94rem)/1.1 sans-serif}
+.sample-scene summary::-webkit-details-marker {display:none}
+.sample-scene details[open] summary {background:#fffaf0; color:#244133}
+.sample-scene summary:focus-visible,.storage-shelf summary:focus-visible {
+    outline:3px solid #b76517; outline-offset:-3px}
+.pin-detail {padding:.65rem 1rem; border-bottom:1px solid #ddd8c8}
+.pin-detail small,.storage-shelf small {display:block; margin-top:.24rem}
+.pin-detail small:empty,.storage-shelf small:empty {display:none}
+.storage-shelf {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
+    gap:.75rem; align-items:start; color:#24352c; margin-bottom:.75rem}
+.storage-shelf details {background:#f0f5ee; border:1px solid #cbd8cb; border-bottom:4px solid #8da98f;
+    border-radius:7px 7px 4px 4px; overflow-wrap:anywhere}
+.shelf-pantry details {background:#fbf2df; border-color:#dbc59c; border-bottom-color:#b69768}
+.shelf-freezer details {background:#eef4fa; border-color:#c4d3e2; border-bottom-color:#8cacc6}
+.storage-shelf summary {padding:.7rem .9rem; cursor:pointer}
+.storage-shelf summary strong {text-transform:capitalize}
+.storage-shelf summary span {display:block; margin-top:.25rem; font-size:.87rem; color:#385043}
+.storage-shelf details>div {border-top:1px solid #0002; padding:.6rem .9rem; font-size:.87rem}
