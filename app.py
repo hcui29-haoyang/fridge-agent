@@ -334,6 +334,8 @@ def show_save() -> None:
 def show_plan(result) -> None:
     now = today()
     if st.session_state.get("sample_from"):
+        if st.button("Back to upload", icon=":material/arrow_back:", key="exit_sample"):
+            start_over()
         st.info("Recorded sample receipt · dates are calculated from today’s purchase date.")
     for problem in result.problems:
         st.warning(problem)

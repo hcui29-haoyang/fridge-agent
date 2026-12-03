@@ -151,6 +151,23 @@ def test_the_sample_round_trips_and_replays_with_todays_dates(tmp_path, monkeypa
     assert "sample receipt" in shown
 
 
+def test_back_from_sample_reopens_upload_and_allows_another_sample():
+    page = app().run()
+    page.button(key="sample").click().run()
+    assert page.button[0].key == "exit_sample"
+    page.button(key="approve").click().run()
+    page.button(key="exit_sample").click().run()
+    assert not page.exception
+    assert all(key not in page.session_state for key in ("result", "sample_from", "rows", "ics"))
+    photo = io.BytesIO()
+    Image.new("RGB", (40, 60), "white").save(photo, "PNG")
+    page.file_uploader[0].upload("receipt.png", photo.getvalue(), "image/png").run()
+    assert not page.exception and not page.button(key="read").disabled
+    page.button(key="sample").click().run()
+    assert not page.exception and page.button[0].key == "exit_sample"
+    assert "ics" not in page.session_state
+
+
 def test_no_sample_button_without_a_recording(tmp_path, monkeypatch):
     from web import sample
     monkeypatch.setattr(sample, "SAMPLE_PATH", tmp_path / "missing.json")
