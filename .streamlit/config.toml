@@ -6,14 +6,15 @@ gatherUsageStats = false
 
 [theme]
 base = "light"
-primaryColor = "#2E7D32"
+primaryColor = "#28533F"
 backgroundColor = "#FBFAF6"
 secondaryBackgroundColor = "#F1F5EC"
 textColor = "#1E2A1F"
 borderColor = "#DCE4D3"
 baseRadius = "0.75rem"
 showWidgetBorder = true
-headingFontWeights = [750, 700, 650]
+headingFont = "serif"
+headingFontWeights = [700, 600, 600]
 
 [theme.sidebar]
 backgroundColor = "#EAF2E3"

@@ -172,3 +172,18 @@ def test_the_recorded_sample_uses_current_places_and_dates():
     assert potatoes["place"] == "pantry"
     assert all(row["use_by"] is None or row["use_by"] >= TODAY.isoformat()
                for row in rows.values())
+
+
+def test_saving_a_printed_date_updates_the_plan_and_requires_new_approval():
+    page = app(planned_result()).run()
+    page.button(key="approve").click().run()
+    assert "ics" in page.session_state
+    milk = next(row for row in page.session_state["rows"] if row["item"] == "whole milk")
+    when = TODAY + timedelta(days=5)
+    page.date_input(key=f"package-{milk['line']}").set_value(when)
+    next(button for button in page.button if button.label == "Save date").click().run()
+    assert not page.exception
+    milk = next(row for row in page.session_state["rows"] if row["item"] == "whole milk")
+    assert milk["use_by"] == when.isoformat() and milk["remind"]
+    assert "ics" not in page.session_state
+    assert not any(widget.label == "Printed date" for widget in page.date_input)
