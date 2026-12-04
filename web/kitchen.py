@@ -21,13 +21,9 @@ def sample_image():
 def use_by_text(row, now):
     when = plan.as_date(row["use_by"])
     if when is None:
-        return "No use-by date"
+        return "No planned date"
     stamp = f"{when:%b} {when.day}"
-    if when < now:
-        return f"Past date · {stamp}"
-    if when == now:
-        return "Use today"
-    return f"Use by {stamp}"
+    return f"{plan.date_source(row)} · {stamp}"
 
 
 def sample_scene(recorded, now):

@@ -39,9 +39,8 @@ def show_rows(rows: list) -> None:
             continue
         match = (row["usda_match"] or "NOT IN USDA DATA")[:34]
         when = row.get("use_by") or "-"
-        recall = f"  RECALL? x{len(row['recalls'])}" if row.get("recalls") else ""
         print(f"  {row['line']:>2}  {row['raw'][:24]:24} -> {match:34} {str(row.get('place')):7}"
-              f" {when:10}  {row.get('note', '')}{recall}")
+              f" {when:10}  {row.get('note', '')}")
 
 
 def main() -> int:

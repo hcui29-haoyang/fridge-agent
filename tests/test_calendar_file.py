@@ -40,15 +40,15 @@ def use_events(ics: bytes):
     return [event for event in events(ics) if str(event["summary"]).startswith("Use soon")]
 
 
-def throw_out_events(ics: bytes):
-    return [event for event in events(ics) if str(event["summary"]).startswith("Past date")]
+def review_events(ics: bytes):
+    return [event for event in events(ics) if str(event["summary"]).startswith("Review groceries")]
 
 
 def triggers(event):
     return sorted(alarm.decoded("trigger") for alarm in event.walk("VALARM"))
 
 
-def test_one_9am_event_per_date_and_a_throw_out_event_the_next_morning():
+def test_one_9am_event_per_date_and_a_review_the_next_morning():
     ics = cf.build_calendar(cf.propose_reminders(ITEMS, TODAY), now=NOW)
     found = use_events(ics)
     assert len(found) == 3
@@ -56,11 +56,20 @@ def test_one_9am_event_per_date_and_a_throw_out_event_the_next_morning():
     assert str(first["summary"]) == "Use soon: chicken"
     assert first.decoded("dtstart") == datetime(2026, 12, 3, 9, 0)     # floating 9:00
     assert len({str(event["uid"]) for event in events(ics)}) == 6
-    out = throw_out_events(ics)
+    out = review_events(ics)
     assert [event.decoded("dtstart") for event in out] == [
         datetime(2026, 12, 4, 9, 0), datetime(2026, 12, 6, 9, 0), datetime(2026, 12, 10, 9, 0)]
-    assert str(out[0]["summary"]) == "Past date, throw out: chicken"
+    assert str(out[0]["summary"]) == "Review groceries: chicken"
     assert triggers(out[0]) == [timedelta(0)]
+
+
+def test_package_and_freezer_sources_survive_same_day_grouping():
+    items = [{"name": "milk", "use_by": TODAY, "source": "Printed package date"},
+             {"name": "berries", "use_by": TODAY, "source": "USDA freezer quality guide"}]
+    for event in events(cf.build_calendar(cf.propose_reminders(items, TODAY), now=NOW)):
+        assert "milk — Printed package date" in str(event["description"])
+        assert "berries — USDA freezer quality guide" in str(event["description"])
+        assert "throw out" not in str(event).lower()
 
 
 def test_alerts_three_days_before_only_when_that_is_still_ahead():
@@ -76,7 +85,7 @@ def test_alerts_three_days_before_only_when_that_is_still_ahead():
 def test_receipt_text_cannot_add_calendar_lines():
     items = [{"name": "milk\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nSUMMARY:hacked", "use_by": TODAY}]
     found = events(cf.build_calendar(cf.propose_reminders(items, TODAY), now=NOW))
-    assert len(found) == 2                       # the use-soon and throw-out events only
+    assert len(found) == 2                       # the use-soon and review events only
     assert all("\n" not in str(event["summary"]) for event in found)
 
 

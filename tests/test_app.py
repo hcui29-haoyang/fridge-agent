@@ -12,7 +12,7 @@ from streamlit.testing.v1 import AppTest
 from agent import chat as chat_agent
 from agent import run
 from agent.loop import LoopResult
-from tests.fakes import FakeOpenFDA, ScriptedChat, reply
+from tests.fakes import ScriptedChat, reply
 from web import plan
 
 TODAY = datetime.now(ZoneInfo("America/New_York")).date()
@@ -29,7 +29,7 @@ def planned_result():
     out = io.BytesIO()
     Image.new("RGB", (300, 500), "white").save(out, "PNG")
     fake = ScriptedChat(reply(json.dumps(READING)), reply("Use the chicken first."))
-    return run.run_agent(out.getvalue(), today=TODAY, chat=fake, http_get=FakeOpenFDA())
+    return run.run_agent(out.getvalue(), today=TODAY, chat=fake)
 
 
 def app(result=None) -> AppTest:
@@ -79,14 +79,14 @@ def test_the_morning_check_previews_a_later_day():
     page = app(planned_result()).run()
     assert not page.exception
     shown = " ".join(element.value for element in page.markdown)
-    assert "Use within 3 days" in shown and "Past date: throw out" in shown
+    assert "Use within 3 days" in shown and "Past the planned date · review" in shown
     later = TODAY + timedelta(days=5)          # raw chicken keeps 1-2 days: past by then
     page.date_input(key="check_day").set_value(later).run()
     assert not page.exception
     check = plan.morning_check(page.session_state["rows"], later)
     assert any("chicken" in entry["name"] for entry in check["past"])
     shown = " ".join(element.value for element in page.markdown)
-    assert "use-by date was" in shown
+    assert "planned date was" in shown
 
 
 def test_start_over_clears_the_plan_and_the_chat():
@@ -137,7 +137,7 @@ def test_the_agent_panel_lists_each_tool_call():
     assert "3 lines: 2 food, 1 not food" in steps[0]["lines"][0]
     titles = [step["title"] for step in steps]
     assert "Looked up foods in USDA FoodKeeper" in titles
-    assert "Checked FDA recalls (openFDA)" in titles
+    assert all("FDA" not in title for title in titles)
     looked_up = " ".join(steps[titles.index("Looked up foods in USDA FoodKeeper")]["lines"])
     assert "chicken" in looked_up and "→" in looked_up
     page = app(result).run()
@@ -291,3 +291,198 @@ def test_correcting_a_match_respects_storage_and_reminder_choices():
     row = next(row for row in page.session_state["rows"] if row["line"] == line)
     assert row["usda_id"] == 297 and row["place"] == "fridge"
     assert row["use_by"] and not row["remind"]
+
+
+def test_deferred_food_becomes_remindable_only_after_confirmation():
+    from agent import tools
+    result = planned_result()
+    lines = [{"raw": "BERRIES", "is_food": True, "readable": True, "name_guess": "frozen berries"}]
+    ctx = tools.Context(TODAY, TODAY, lines, receipt_flow=True)
+    berry = tools.lookup_storage(ctx, {"items": [{"line": 0}]})["items"][0]
+    assert berry["review"] == "berries" and berry["use_by"] is None
+    result.rows.append({**berry, "line": 3, "raw": "BERRIES", "is_food": True})
+    page = app(result).run()
+    page.button(key="approve").click().run()
+    assert b"BERRIES" not in page.session_state["ics"]
+    page.selectbox(key="confirm-choice-3").set_value(315)
+    next(b for b in page.button if b.label == "Confirm food").click().run()
+    assert not page.exception and "ics" not in page.session_state
+    row = page.session_state["rows"][-1]
+    assert row["usda_id"] == 315 and row["place"] == "freezer" and row["remind"]
+    assert not row["review"] and row["use_by"]
+
+
+def test_bookmark_saves_and_retries_in_same_pantry_with_a_new_id_for_each_scan(monkeypatch):
+    from unittest.mock import Mock
+    from storage import pantry
+    link = "b" * 32
+    store = Mock()
+    store.items.return_value = []
+    store.add.side_effect = [pantry.PantryError("Try again"), 2, 0, 2]
+    monkeypatch.setattr(pantry, "configured", lambda: True)
+    monkeypatch.setattr(pantry, "Pantry", lambda: store)
+    page = app()
+    page.query_params["pantry"] = link
+    page.run()
+    page.button(key="sample").click().run()
+    for _ in range(3):
+        page.button(key="save").click().run()
+    assert any("Already in your pantry" in msg.value for msg in page.success)
+    page.button(key="exit_sample").click().run()
+    page.button(key="sample").click().run()
+    page.button(key="save").click().run()
+    assert not page.exception
+    store.create.assert_not_called()
+    calls = store.add.call_args_list
+    assert all(call.args[0] == link for call in calls)
+    assert calls[0].args[3] == calls[1].args[3] == calls[2].args[3] != calls[3].args[3]
+
+
+def test_returning_diner_and_chat_see_only_active_pantry_items(monkeypatch):
+    from unittest.mock import Mock
+    from storage import pantry
+    store = Mock()
+    items = [{"name": name, "id": i, "quantity": 1, "usda_id": uid, "place": "fridge", "use_by": when}
+             for i, name, uid, when in [(1, "zucchini", 547, TODAY.isoformat()),
+                 (2, "potatoes", 297, (TODAY + timedelta(days=2)).isoformat())]]
+    store.items.side_effect = lambda _: list(items)
+    store.record_usage.side_effect = lambda *_: items.pop(0)
+    monkeypatch.setattr(pantry, "configured", lambda: True)
+    monkeypatch.setattr(pantry, "Pantry", lambda: store)
+    answer = Mock(return_value=LoopResult("Vegetable soup.", None, 1, {}, None, 0.1))
+    monkeypatch.setattr(chat_agent, "answer", answer)
+    page = app()
+    page.query_params["pantry"] = "b" * 32
+    page.run()
+    page.button(key="pantry-idea").click().run()
+    assert [row["item"] for row in answer.call_args.args[1]] == ["zucchini", "potatoes"]
+    page.button(key="dinner-used-1-1").click().run()
+    store.record_usage.assert_called_once_with("b" * 32, 1, 1, 1.0, "used")
+    page.chat_input[0].set_value("What should I cook?").run()
+    assert not page.exception
+    assert [row["item"] for row in answer.call_args.args[1]] == ["potatoes"]
+    assert page.button(key="dinner-used-2-1")
+
+
+def test_manual_stock_partial_use_and_last_unit_thrown_out(monkeypatch):
+    from unittest.mock import Mock
+    from storage import pantry
+
+    store = Mock()
+    link = "p" * 32
+    store.create.return_value = link
+    stock = []
+
+    def add(pantry_id, rows, bought, token):
+        assert pantry_id == link and bought is None
+        row, = rows
+        stock.append({"id": 7, "name": row["name"], "quantity": row["qty"], "place": row["place"]})
+        return 1
+
+    def deduct(pantry_id, item_id, before, amount, reason):
+        row, = stock
+        assert (pantry_id, item_id, before) == (link, row["id"], row["quantity"])
+        row["quantity"] -= amount
+        if row["quantity"] == 0:
+            stock.clear()
+
+    store.add.side_effect = add
+    store.items.side_effect = lambda pantry_id: [dict(row) for row in stock]
+    store.record_usage.side_effect = deduct
+    monkeypatch.setattr(pantry, "configured", lambda: True)
+    monkeypatch.setattr(pantry, "Pantry", lambda: store)
+
+    page = app().run()
+    next(w for w in page.text_input if w.label == "Food name").set_value("Milk")
+    next(w for w in page.number_input if w.label == "Quantity on hand").set_value(2.5)
+    next(b for b in page.button if b.label == "Add to inventory").click().run()
+    assert not page.exception and any("2.5 left" in e.value for e in page.markdown)
+    page.number_input(key="amount-7-2.5").set_value(0.75)
+    next(b for b in page.button if b.label == "Log used").click().run()
+    assert not page.exception and any("1.75 left" in e.value for e in page.markdown)
+    # Reopen the private link in a fresh browser session.
+    page = app()
+    page.query_params["pantry"] = link
+    page.run()
+    page.number_input(key="amount-7-1.75").set_value(1.75)
+    next(b for b in page.button if b.label == "Log thrown out").click().run()
+    assert not page.exception and any("No groceries on hand" in e.value for e in page.info)
+    assert store.record_usage.call_args.args == (link, 7, 1.75, 1.75, "thrown")
+
+
+def test_reopened_receipt_keeps_its_stock_identity_and_quantity(monkeypatch):
+    from unittest.mock import Mock
+    from storage import pantry
+    store = Mock()
+    store.items.return_value = []
+    store.add.side_effect = [1, 0]
+    monkeypatch.setattr(pantry, "configured", lambda: True)
+    monkeypatch.setattr(pantry, "Pantry", lambda: store)
+    result = planned_result()
+    result.rows[0]["qty"] = 3
+    page = app(result)
+    page.query_params["pantry"] = "p" * 32
+    page.run()
+    assert next(w for w in page.number_input if w.label == "Quantity purchased").value == 3
+    next(w for w in page.number_input if w.label == "Quantity purchased").set_value(4.5)
+    next(b for b in page.button if b.label == "Save item").click().run()
+    page.button(key="save").click().run()
+    page.button(key="start_over").click().run()
+    page.button(key="earlier-0").click().run()
+    page.button(key="save").click().run()
+    first, second = store.add.call_args_list
+    assert not page.exception and first.args[3] == second.args[3]
+    assert first.args[1][0]["qty"] == second.args[1][0]["qty"] == 4.5
+
+
+def test_session_limits_share_the_question_allowance_with_meal_ideas(monkeypatch):
+    from unittest.mock import Mock
+    answer = Mock()
+    monkeypatch.setattr(chat_agent, "answer", answer)
+    page = app(planned_result())
+    page.session_state[f"model_calls_questions_{TODAY.isoformat()}"] = 20
+    page.run()
+    page.button(key="receipt-idea").click().run()
+    assert any("20 questions" in e.value for e in page.info)
+    page.chat_input[0].set_value("Meal ideas?").run()
+    assert any("20 questions" in e.value for e in page.info)
+    answer.assert_not_called()
+    assert not page.exception
+
+
+def test_session_receipt_limit_still_allows_the_free_sample(monkeypatch):
+    from unittest.mock import Mock
+    model = Mock()
+    monkeypatch.setattr(run, "run_agent", model)
+    page = app()
+    page.session_state[f"model_calls_receipts_{TODAY.isoformat()}"] = 5
+    page.run()
+    photo = io.BytesIO()
+    Image.new("RGB", (10, 10)).save(photo, "PNG")
+    page.file_uploader[0].upload("receipt.png", photo.getvalue(), "image/png").run()
+    page.button(key="read").click().run()
+    assert any("5 receipts" in e.value for e in page.info)
+    model.assert_not_called()
+    page.button(key="sample").click().run()
+    assert not page.exception and page.session_state["rows"]
+
+
+def test_usage_form_submits_the_balance_shown_before_a_concurrent_edit(monkeypatch):
+    from unittest.mock import Mock
+    from storage import pantry
+
+    store = Mock()
+    row = {"id": 7, "name": "eggs", "quantity": 6, "place": "fridge"}
+    store.items.side_effect = lambda _: [dict(row)]
+    store.record_usage.side_effect = pantry.PantryError("This balance changed.")
+    monkeypatch.setattr(pantry, "configured", lambda: True)
+    monkeypatch.setattr(pantry, "Pantry", lambda: store)
+    page = app()
+    page.query_params["pantry"] = "p" * 32
+    page.run()
+    row["quantity"] = 4  # another visitor used two eggs
+    page.number_input(key="amount-7-6.0").set_value(3.0)
+    next(b for b in page.button if b.label == "Log used").click().run()
+    store.record_usage.assert_called_once_with("p" * 32, 7, 6, 3.0, "used")
+    assert not page.exception and any("balance changed" in e.value for e in page.error)
+    assert any("4 left" in e.value for e in page.markdown)

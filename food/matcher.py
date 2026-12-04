@@ -92,6 +92,32 @@ SYNONYMS = {  # names shoppers or receipts use -> USDA's word (queries only)
 }
 
 
+def receipt_review(raw: str, product: dict | None) -> str | None:
+    """Flag forms whose storage guidance changes materially, using the printed line."""
+    tokens = set(re.findall(r"[a-z]+", (raw or "").lower()))
+    frozen = bool(tokens & {"frozen", "frzn", "frz", "fz"})
+    plain_berries = set(words(raw, query=True)) == {"berry"}
+    if plain_berries or (tokens & {"berries", "berry"} and not tokens & {
+        "fresh", "frsh", "dried", "jam", "juice", "cereal", "yogurt", "pie", "sauce"
+    } and not frozen and (not product or product["category"] in {"Produce", "Food Purchased Frozen"})):
+        return "berries"
+    if "kabucha" in tokens:
+        return "identity"
+    if product:
+        if product["category"] == "Food Purchased Frozen" and not frozen:
+            return "form"
+        if frozen and not expiry.has_time(product.get("freezer")):
+            return "form"
+        if product["id"] == 410 and not tokens & {"tea", "teabags"}:
+            return "identity"
+        if tokens & {"deli", "sliced"} and tokens & {"ham", "beef", "turkey"} and (
+            product["subcategory"] == "Fresh" or "cook-before-eating" in product["label"].lower()
+            or "uncooked" in product["label"].lower()
+        ):
+            return "form"
+    return None
+
+
 def words(text, query: bool = False) -> list[str]:
     """Lowercase letter-only words, singularized, without filler (and, for a query,
     without receipt noise and with SYNONYMS applied)."""

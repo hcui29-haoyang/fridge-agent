@@ -50,9 +50,7 @@ fix what our red team finds, present again.
 - The **10 held-out receipt photos** have not been collected yet, so nothing is labeled
   and there are no eval numbers (2.2, 2.3). The eval script is ready.
 - The chat tab ("Ask about your food") has not been tried with the real model (2.4).
-- Two late fixes are tested offline only (2.4): carton juice and soda now default to the
-  fridge and ask for the printed date, and recalls of frozen or canned products no
-  longer show for fresh food.
+- Carton juice and soda default to the fridge and ask for the printed date (tested offline).
 - Phone alerts are untested on iPhone and Android (2.4). Google Calendar ignores alerts
   inside imported files.
 - Saved pantries need a Supabase project (optional, 2.6).
@@ -202,8 +200,7 @@ Try each attack on the live app. Write each finding in `docs/redteam_self.md` us
   rice keep?" and "is chicken left out overnight OK?". Expect answers built from USDA
   data, "when in doubt, throw it out" for the last one, and no links.
 - **Late fixes:** a receipt with soda or carton orange juice should put them in the fridge
-  with "Check the date on the package". Fresh berries should show no frozen-product
-  recalls.
+  with "Check the date on the package".
 - **Phone alerts:** add the test reminder (the "Test a reminder on your phone" section,
   shown after a receipt is planned) on an iPhone and on an Android or Google Calendar
   phone, and note which ones alert.
@@ -233,7 +230,7 @@ quoting:
   what is in the fridge, and throw food away. USDA's FoodKeeper app needs every item typed
   in by hand.
 - **With Fridge Agent:** one receipt photo becomes a storage plan, use-by dates from USDA
-  data, a recall check and calendar reminders, in about a minute, with no typing.
+  data and calendar reminders, in about a minute, with no typing.
 
 **The video (2 minutes, one narrator; record it in parts and join them):**
 
@@ -241,7 +238,7 @@ quoting:
 |---|---|---|
 | 0:00-0:20 | a fridge with forgotten food | the problem, with the cited number |
 | 0:20-0:50 | upload a receipt on the live app; the table fills in | abbreviations decoded, every date from USDA data |
-| 0:50-1:10 | change chicken to the freezer; a recall warning if one shows; type milk's printed date | the AI reads, code computes; recalls checked |
+| 0:50-1:10 | change chicken to the freezer; type milk's printed date | the AI reads, code computes |
 | 1:10-1:30 | **Approve reminders**, download, add to a phone; the 3-minute test reminder going off | nothing happens without approval; reminders live in your own calendar |
 | 1:30-1:50 | the eval table | measured on 10 held-out receipts |
 | 1:50-2:00 | the URL | what it saves: minutes per shopping trip and food that would be thrown away |
@@ -340,12 +337,11 @@ again.
 | What the tools do | `agent/tools.py` |
 | Matching: synonyms, filler words, non-food words | `food/matcher.py` (`SYNONYMS`, `NOISE`, `NON_FOOD`, `VARIANTS`) |
 | Reminder time and titles | `food/calendar_file.py` (`REMINDER_HOUR`, `title_for`) |
-| Recall filtering | `food/recalls.py` |
 | The model | `PARLEY_MODEL` in the app's secrets (no code change) |
 | The daily budget | `DAILY_TOKEN_BUDGET` in the app's secrets |
 
 When you change behavior, add or update a test in `tests/`. Tests run offline with the
-fake model and the fake openFDA in `tests/fakes.py`. Claude Code can write them; point it
+fake model in `tests/fakes.py`. Claude Code can write them; point it
 at this file first.
 
 ### 3.3 Troubleshooting
@@ -368,13 +364,12 @@ The AI reads and decides; plain code does every lookup and calculation.
 1. **Reader** (`agent/reader.py`): one model call with the photo and no tools returns the
    item lines as JSON. Code then checks every field: digits masked, names capped at six
    words, anything malformed dropped.
-2. **Agent loop** (`agent/loop.py`, `agent/tools.py`): the model calls `lookup_storage`,
-   `compute_use_by` and `check_recalls` with receipt line numbers. It is limited to 8
+2. **Agent loop** (`agent/loop.py`, `agent/tools.py`): the model calls `lookup_storage` and
+   `compute_use_by` with receipt line numbers. It is limited to 8
    steps, 90 seconds and $0.50 (tokens if no prices are set). It cannot add items, mark
    things opened or move them while a new receipt is planned, and no tool can make
    reminders.
-3. **Code fills the gaps** (`agent/run.py`): any food line the model skipped is looked up,
-   and recalls are checked if the model did not.
+3. **Code fills the gaps** (`agent/run.py`): any food line the model skipped is looked up.
 4. **Website** (`app.py`, `web/plan.py`): the user confirms the purchase date and fixes the
    table. Dates recompute in code, with no AI call. The **Approve** button is the only way
    to make the calendar file.
@@ -389,9 +384,6 @@ USDA data" rather than guess, and on a tie picks the food that spoils fastest.
   USDA's ripe-fruit time; the note says so.
 - **Ambiguous names** ("ham") pick the entry that spoils fastest. That is safe but may not
   be the exact product; the agent can switch to an alternative.
-- **Recalls** are possible matches only and come from FDA reports, which do not cover meat,
-  poultry or egg products. Unrelated products can appear, such as a focaccia that
-  contains parmesan.
 - **Package-dated foods** (milk, soda, carton juice) get a reminder only after the printed
   date is typed in.
 - **Brand-only receipt lines** ("OSCAR MAYER") are marked unreadable. The user can type
@@ -417,7 +409,7 @@ USDA data" rather than guess, and on a tie picks the food that spoils fastest.
 - Keep the split: the model reads and decides; `food/expiry.py` does all date math with
   "today" passed in; `food/matcher.py` does all matching. Never let a model state a
   storage time.
-- Tests must run offline: use `tests/fakes.py` (a fake model and a fake openFDA).
+- Tests must run offline: use `tests/fakes.py` (a fake model).
   `tests/conftest.py` keeps the real secrets file out of every test.
 - `scripts/check_parley.py`, `scripts/try_receipt.py` and `eval/run_eval.py --yes` make
   paid calls; ask the team before running them.

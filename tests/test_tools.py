@@ -1,10 +1,9 @@
-"""The agent's tools (A3). Offline and free; openFDA is faked."""
+"""The agent's tools (A3). Offline and free."""
 
 import json
 from datetime import date
 
 from agent import tools
-from tests.fakes import SPINACH_RECALL, FakeOpenFDA
 
 DEC_2 = date(2026, 12, 2)
 
@@ -20,8 +19,7 @@ LINES = [line("boneless chicken breast"), line("paper towels", is_food=False),
 
 
 def context():
-    return tools.Context(bought=DEC_2, today=DEC_2, lines=[dict(each) for each in LINES],
-                         http_get=FakeOpenFDA([SPINACH_RECALL]))
+    return tools.Context(bought=DEC_2, today=DEC_2, lines=[dict(each) for each in LINES])
 
 
 def call(ctx, name, args):
@@ -89,16 +87,6 @@ def test_while_planning_a_receipt_only_the_match_can_change():
     assert switched["items"][0]["usda_id"] == alternative
 
 
-def test_recalls_are_checked_for_food_lines_only():
-    ctx = context()
-    call(ctx, "lookup_storage", {"items": [{"line": 6}]})
-    out = call(ctx, "check_recalls", {"lines": [6, 1]})
-    assert out["results"]["6"][0]["recall_number"] == SPINACH_RECALL["recall_number"]
-    assert "FSIS" in out["coverage"]
-    assert any("line 1" in error for error in out["errors"])
-    assert ctx.recalls[6]
-
-
 def test_bad_calls_come_back_as_errors_and_are_logged():
     ctx = context()
     assert "unknown tool" in call(ctx, "create_reminders", {})["error"]
@@ -112,7 +100,7 @@ def test_bad_calls_come_back_as_errors_and_are_logged():
 def test_no_tool_writes_reminders_or_contacts_anyone():
     receipt = {tool["name"] for tool in tools.TOOLS}
     chat = {tool["name"] for tool in tools.CHAT_TOOLS}
-    assert receipt == {"lookup_storage", "compute_use_by", "check_recalls"}
+    assert receipt == {"lookup_storage", "compute_use_by"}
     assert chat == {"storage_times"} and set(tools.HANDLERS) == receipt | chat
 
 

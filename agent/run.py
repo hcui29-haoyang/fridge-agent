@@ -1,10 +1,10 @@
 """run_agent: receipt photo -> storage plan. This is what the website calls.
 
 1. The reader turns the photo into checked lines (one model call, no tools).
-2. The agent loop looks the food lines up, may fix matches, checks recalls and writes a
+2. The agent loop looks the food lines up, may fix matches and writes a
    short summary.
 3. Code, not the model, builds the table from tool results. Any readable food line the
-   model skipped is looked up here, and recalls are checked if the model did not, so the
+   model skipped is looked up here, so the
    plan is complete even when the loop stops at a limit.
 The reader's time and cost count toward the run's 90-second and $0.50 limits.
 """
@@ -18,7 +18,6 @@ from datetime import date, timedelta
 
 from agent import llm, loop, reader, tools
 from agent.prompts import SYSTEM_PROMPT
-from food import recalls
 
 RECENT_DAYS = 14
 
@@ -69,7 +68,6 @@ def build_rows(ctx: tools.Context) -> list:
             row["note"] = "not food"
         elif number in ctx.items:
             row.update(ctx.items[number])
-            row["recalls"] = ctx.recalls.get(number, [])
         else:
             row["note"] = "could not read this line"
         rows.append(row)
@@ -77,13 +75,13 @@ def build_rows(ctx: tools.Context) -> list:
 
 
 def run_agent(photo: bytes, *, today: date, bought: date | None = None, model=None,
-              chat=llm.chat, http_get=None, max_steps=loop.MAX_STEPS,
+              chat=llm.chat, max_steps=loop.MAX_STEPS,
               max_seconds=loop.MAX_SECONDS, max_cost=loop.MAX_COST,
               clock=time.monotonic) -> AgentResult:
     started = clock()
     read = reader.read_receipt(photo, model=model, chat=chat)
     bought = bought or suggest_purchase_date(read.printed_date, today)
-    ctx = tools.Context(bought=bought, today=today, lines=read.lines, http_get=http_get,
+    ctx = tools.Context(bought=bought, today=today, lines=read.lines,
                         receipt_flow=True)
     price = loop.prices()
 
@@ -106,11 +104,6 @@ def run_agent(photo: bytes, *, today: date, bought: date | None = None, model=No
     if missed:
         tools.run_tool(ctx, "lookup_storage",
                        json.dumps({"items": [{"line": number} for number in missed]}), by="app")
-    if stopped != "time" and not any(entry["tool"] == "check_recalls" for entry in ctx.log):
-        matched = [number for number, item in sorted(ctx.items.items())
-                   if item.get("usda_id") is not None][:recalls.MAX_ITEMS]
-        if matched:
-            tools.run_tool(ctx, "check_recalls", json.dumps({"lines": matched}), by="app")
 
     return AgentResult(rows=build_rows(ctx), summary=summary, stopped=stopped, bought=bought,
                        store=read.store, printed_date=read.printed_date,

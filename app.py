@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import re
+from uuid import uuid4
 from html import escape
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -20,7 +21,7 @@ import streamlit as st
 from agent import chat as chat_agent
 from agent import llm, reader, tools
 from agent.run import run_agent
-from food import calendar_file, expiry, foodkeeper, recalls
+from food import calendar_file, expiry, foodkeeper
 from storage import pantry as pantry_store
 from web import budget, fridge_view, kitchen, plan, sample
 from web.receipt_rows import editable_row
@@ -41,7 +42,7 @@ def today() -> date:
 
 
 def md(text) -> str:
-    """Text from a receipt, USDA or openFDA, escaped so it shows as plain text."""
+    """Text from a receipt or USDA, escaped so it shows as plain text."""
     return re.sub(r"([\\`*_{}\[\]()#+\-.!|>~<])", r"\\\1", str(text or ""))
 
 
@@ -60,13 +61,26 @@ def day(value: date) -> str:
 
 # --------------------------------------------------------------------------- plan a receipt
 
+def allow_model_call(kind: str, now: date) -> bool:
+    if not budget.allows(now):
+        st.error(BUDGET_GONE)
+        return False
+    limit = {"receipts": 5, "questions": 20}[kind]
+    key = f"model_calls_{kind}_{now.isoformat()}"
+    used = st.session_state.get(key, 0)
+    if used >= limit:
+        st.info(f"This session has reached today's limit of {limit} {kind}.")
+        return False
+    st.session_state[key] = used + 1
+    return True
+
+
 def read_receipt(photo) -> None:
     if photo.size > MAX_UPLOAD_MB * 1024 * 1024:
         st.error("That photo is over 10 MB. Please upload a smaller one.")
         return
     now = today()
-    if not budget.allows(now):
-        st.error(BUDGET_GONE)
+    if not allow_model_call("receipts", now):
         return
     with st.spinner("Reading your receipt and checking USDA data. This takes about a minute..."):
         try:
@@ -87,6 +101,7 @@ def show_result(result, bought: date, now: date, sample_from: date | None) -> No
     sample, storage places are recomputed with today's rules too (the code picked them,
     never the AI), so a fix to the rules shows up without recording again."""
     st.session_state.result = result
+    st.session_state.scan_id = str(uuid4())
     st.session_state.bought = bought
     st.session_state.sample_from = sample_from
     rows = plan.rows_from_result(result)
@@ -111,7 +126,7 @@ def remember_receipt() -> None:
     earlier = [entry for entry in st.session_state.get("earlier", [])
                if entry["result"] is not result]
     earlier.insert(0, {"result": result, "bought": st.session_state.get("bought"),
-                       "rows": st.session_state.get("rows", []),
+                       "rows": st.session_state.get("rows", []), "scan_id": st.session_state.get("scan_id"),
                        "ics": st.session_state.get("ics")})
     st.session_state.earlier = earlier[:EARLIER_MAX]
 
@@ -120,6 +135,7 @@ def reopen_receipt(index: int) -> None:
     entry = st.session_state.earlier.pop(index)
     for key in ("edit_version", "test_ics", "check_day", "raw_log", "sample_from", "ics"):
         st.session_state.pop(key, None)
+    st.session_state.scan_id = entry.get("scan_id") or str(uuid4())
     st.session_state.result = entry["result"]
     st.session_state.bought = entry["bought"]
     st.session_state.rows = entry["rows"]
@@ -146,7 +162,7 @@ def start_over() -> None:
     The plan itself moves to "Earlier receipts" first."""
     remember_receipt()
     for key in ("result", "bought", "rows", "ics", "edit_version", "test_ics", "check_day", "chat",
-                "raw_log", "sample_from"):
+                "raw_log", "sample_from", "scan_id"):
         st.session_state.pop(key, None)
     st.session_state.uploads = st.session_state.get("uploads", 0) + 1   # a fresh uploader
     st.rerun()
@@ -171,6 +187,9 @@ def show_item_editor(result, now: date) -> None:
                               format_func=lambda i: f"{products[i]} (#{i})" if i else "No match",
                               help="Type a food name to search, then choose the form you bought.")
         name = st.text_input("Name in your plan", value=row["item"], max_chars=60)
+        qty = st.number_input("Quantity purchased", min_value=0.01, max_value=99999.0,
+                              value=float(row.get("qty", 1)), step=0.25,
+                              help="Count individual items or packages. Half a package is 0.5.")
         places = [None, *expiry.PLACES]
         current_place = (row["place"] or "unassigned").title()
         place = st.selectbox("Store in", places, index=0, help="Choose a place to override the food’s default.",
@@ -186,7 +205,8 @@ def show_item_editor(result, now: date) -> None:
     if place is None and chosen == row["usda_id"]:
         place = row["place"]
     updated = dict(row, item=name, matched_name=tools.clean_name(name), usda_id=chosen,
-                   place=place, opened=opened, package_date=printed)
+                   review=None if chosen is not None else row.get("review"),
+                   place=place, opened=opened, package_date=printed, qty=qty)
     updated = plan.recompute(updated, st.session_state.bought, now)
     updated["remind"] = bool(remind and updated["use_by"])
     if index is None:
@@ -215,18 +235,18 @@ def left_text(days: int) -> str:
 
 
 def show_check(items: list, on: date) -> None:
-    """The morning check: use within 3 days, and past date (throw out)."""
+    """Show upcoming reminders and items to review."""
     check = plan.morning_check(items, on)
     soon, past = st.columns(2)
     with soon:
         st.markdown(f"**Use within {calendar_file.SOON_DAYS} days** ({len(check['soon'])})")
         st.markdown("\n".join(f"- {md(entry['name'])}: use {left_text(entry['days_left'])} "
-                              f"({day(entry['use_by'])})" for entry in check["soon"])
+                              f"({day(entry['use_by'])}) · {entry['source']}" for entry in check["soon"])
                     or "Nothing is due soon.")
     with past:
-        st.markdown(f"**Past date: throw out** ({len(check['past'])})")
-        st.markdown("\n".join(f"- {md(entry['name'])}: use-by date was "
-                              f"{left_text(entry['days_left'])} ({day(entry['use_by'])})"
+        st.markdown(f"**Past the planned date · review** ({len(check['past'])})")
+        st.markdown("\n".join(f"- {md(entry['name'])}: planned date was "
+                              f"{left_text(entry['days_left'])} ({day(entry['use_by'])}) · {entry['source']}"
                               for entry in check["past"])
                     or "Nothing has passed its date.")
 
@@ -247,13 +267,13 @@ def show_priorities(now: date) -> None:
             left = (when - now).days
             timing = {0: "Today", 1: "Tomorrow"}.get(left, day(when))
             name = escape(row["item"])
-            place = escape((row["place"] or "Storage unspecified").capitalize())
+            place = escape((row["place"] or "Storage unspecified").capitalize() + " · " + plan.date_source(row))
             entries.append(f'<li><div><strong>{name}</strong><small>{place}</small></div>'
                            f'<span>{timing}</span></li>')
         st.html(f'<ul class="grocery-list {tone}">{"".join(entries)}</ul>')
 
     if past:
-        st.subheader("Past the use-by date")
+        st.subheader("Past the planned date")
         food_list(past, "past")
     st.subheader("Your groceries")
     labels = {"priority": "Eat first", "fridge": "Fridge view"}
@@ -266,7 +286,7 @@ def show_priorities(now: date) -> None:
         food_list(soon or [row for row in upcoming if row["use_by"] == first_day],
                   "soon" if soon else "later")
     else:
-        st.caption("No upcoming use-by dates in this receipt.")
+        st.caption("No upcoming dates in this receipt.")
 
     missing = [row for row in rows if not row["package_date"] and row["note"].endswith(plan.NO_DATE)]
     if missing:
@@ -301,7 +321,7 @@ def show_summary(now: date) -> None:
     foods, soon, past, no_date = st.columns(4)
     foods.metric("Foods planned", counts["foods"], border=True)
     soon.metric("Use soon", counts["soon"], border=True,
-                help=f"Use-by date within {calendar_file.SOON_DAYS} days.")
+                help=f"Planned date within {calendar_file.SOON_DAYS} days.")
     past.metric("Past date", counts["past"], border=True)
     no_date.metric("No date yet", counts["no_date"], border=True,
                    help="Foods dated by the package (add the printed date), "
@@ -323,32 +343,20 @@ def show_agent_steps(result) -> None:
     with st.expander(f"What the agent did: {len(steps)} steps, {result.seconds:.0f} seconds, "
                      f"{tokens:,} tokens"):
         st.caption("The AI reads the receipt and decides which tools to call. The tools look "
-                   "up USDA FoodKeeper data, compute dates in code and check openFDA. No "
+                   "up USDA FoodKeeper data and compute dates in code. No "
                    "storage time comes from the AI's memory.")
         if st.session_state.get("sample_from"):
             st.caption("These steps are from the recorded run. The sample plan recomputes "
                        "dates from today and places with the current rules.")
+        if not result.stopped and result.summary:
+            st.caption("Original scan summary · dates and matches reflect the scan before any edits.")
+            st.write(safe_text(result.summary))
         for number, step in enumerate(steps, 1):
             took = f" · {step['seconds']:.1f} s" if step.get("seconds") else ""
             st.markdown(f"**{number}. {md(step['title'])}** · *{md(step['by'])}*{took}")
             st.markdown("\n".join(f"- {md(line)}" for line in step["lines"]) or "- (no output)")
         if st.toggle("Show the raw tool calls", key="raw_log"):
             st.json(result.log, expanded=False)
-
-
-def show_recalls(result) -> None:
-    found = [(line, recall) for line in result.rows for recall in line.get("recalls", [])]
-    if not found:
-        st.caption("The original scan returned no matching recall reports. " + recalls.COVERAGE)
-        return
-    affected = ", ".join(dict.fromkeys(md(line.get("name")) for line, _ in found))
-    st.warning(f"Original scan flagged {affected} for a possible recall. Check the brand and lot.")
-    with st.expander(f"Recall reports from this scan ({len(found)})"):
-        for line, recall in found:
-            st.markdown(f"**{md(line.get('name'))}**: {md(recall['product'])}. "
-                        f"{md(recall['reason'])} ({md(recall['firm'])}, reported "
-                        f"{recall['reported']}, {recall['class']}, {recall['recall_number']})")
-        st.caption(recalls.COVERAGE)
 
 
 def show_reminders(now: date) -> None:
@@ -383,26 +391,74 @@ def show_reminders(now: date) -> None:
                                key="download_test")
 
 
+def current_pantry_id() -> str | None:
+    return st.query_params.get("pantry") or st.session_state.get("pantry_id")
+
+
+def pantry_for_add(store) -> str:
+    pantry_id = current_pantry_id() or store.create()
+    # Publish the link before adding stock, so a retry uses the same pantry.
+    st.session_state.pantry_id = pantry_id
+    st.query_params["pantry"] = pantry_id
+    return pantry_id
+
+
 def show_save() -> None:
     st.subheader("Save your pantry")
     if not pantry_store.configured():
         st.caption("Saved pantries are not set up on this server yet. The plan and the "
                    "calendar file work without them.")
         return
-    if st.button("Save to my pantry", key="save"):
+    rows = [row for row in st.session_state.rows if row.get("usda_id") is not None]
+    st.caption("Add confirmed items. Saving again adds only newly confirmed receipt lines.")
+    if st.button("Save to my pantry", key="save", disabled=not rows):
         try:
             store = pantry_store.Pantry()
-            pantry_id = st.session_state.get("pantry_id") or store.create()
-            count = store.add(pantry_id, [row for row in st.session_state.rows
-                                          if row.get("usda_id") is not None],
-                              st.session_state.bought)
+            pantry_id = pantry_for_add(store)
+            if "scan_id" not in st.session_state:
+                st.session_state.scan_id = str(uuid4())
+            count = store.add(pantry_id, rows, st.session_state.bought, st.session_state.scan_id)
         except pantry_store.PantryError as error:
             st.error(str(error))
             return
-        st.session_state.pantry_id = pantry_id
-        st.query_params["pantry"] = pantry_id
-        st.success(f"Saved {count} items. This page's link is now your private pantry: "
-                   "bookmark it and keep it to yourself.")
+        message = f"Added {count} new item{'s' if count != 1 else ''}." if count else "Already in your pantry."
+        st.success(message + " Bookmark this private link to return to your pantry.")
+
+
+def show_confirmations(now: date) -> None:
+    rows = st.session_state.rows
+    pending = [row for row in rows if row.get("review")]
+    if not pending:
+        return
+    st.subheader("A quick check before we set a date")
+    st.caption("You can leave these for later. The rest of your plan is ready.")
+    products = {p["id"]: p["label"] for p in foodkeeper.load_products()}
+    all_choices = sorted(products, key=products.get)
+    for row in pending:
+        line = row["line"]
+        berry = row["review"] == "berries"
+        label = f"{row['item']} · Which berries did you buy?" if berry else f"{row['item']} · What did you buy?"
+        # Fresh berry species have different USDA ranges. Include the frozen entry
+        # and allow any other entry via the regular item editor.
+        choices = [481, 254, 482, 253, 252, 259, 315] if berry else all_choices
+        labels = products
+        if berry:
+            labels = {i: f"Fresh · {products[i]}" for i in choices}
+            labels[315] = "Frozen mixed fruit / berries"
+        with st.form(f"confirm-{line}"):
+            chosen = st.selectbox(label, choices, index=None, placeholder="Choose when ready",
+                                  format_func=labels.get, key=f"confirm-choice-{line}")
+            if st.form_submit_button("Confirm food"):
+                if chosen is None:
+                    st.info("Choose a food, or leave this item for later.")
+                    continue
+                name = "frozen berries" if berry and chosen == 315 else products[chosen]
+                updated = dict(row, review=None, item=name, matched_name=tools.clean_name(name),
+                               usda_id=chosen, place=None)
+                rows[rows.index(row)] = plan.recompute(updated, st.session_state.bought, now)
+                st.session_state.pop("ics", None)
+                st.session_state.edit_version = st.session_state.get("edit_version", 0) + 1
+                st.rerun()
 
 
 def show_plan(result) -> None:
@@ -421,11 +477,11 @@ def show_plan(result) -> None:
         st.caption(f"Food lines to identify: {unread}. Open ‘Review or correct a receipt item’ below.")
     if result.stopped or not st.session_state.rows:
         st.warning(safe_text(result.summary))
-    found = any(line.get("recalls") for line in result.rows)
-    if found:
-        show_recalls(result)
+    show_confirmations(now)
     if st.session_state.rows:
         show_priorities(now)
+        if not current_pantry_id():
+            show_dinner(st.session_state.rows, now)
     with st.expander("Review or correct a receipt item"):
         if result.store:
             st.caption(md(result.store))
@@ -446,14 +502,10 @@ def show_plan(result) -> None:
             show_morning_check(now)
     with st.expander("Receipt details"):
         show_summary(now)
-        if not result.stopped and st.session_state.rows:
-            st.write(safe_text(result.summary))
         for line in result.rows:
             if line["line"] in planned:
                 continue
             st.caption(f"{md(line['raw'])} · {md(line['note'])}")
-        if not found:
-            show_recalls(result)
     show_agent_steps(result)
     if st.button("Scan another receipt", key="start_over", icon=":material/restart_alt:",
                  help="This plan stays under Earlier receipts until you close or refresh "
@@ -463,24 +515,66 @@ def show_plan(result) -> None:
 
 # --------------------------------------------------------------------------- my pantry
 
+def show_manual_add(store) -> None:
+    with st.expander("Add groceries without a receipt"):
+        token = st.session_state.setdefault("manual_stock_id", str(uuid4()))
+        with st.form(f"manual-stock-{token}"):
+            name = st.text_input("Food name", max_chars=60)
+            qty = st.number_input("Quantity on hand", min_value=0.01, max_value=99999.0,
+                                  value=1.0, step=0.25)
+            place = st.selectbox("Storage location", list(expiry.PLACES))
+            if not st.form_submit_button("Add to inventory"):
+                return
+        if not name.strip():
+            st.info("Enter a food name.")
+            return
+        # The age of an existing grocery is unknown, so a manual entry has no estimated date.
+        pantry_id = pantry_for_add(store)
+        store.add(pantry_id, [{"name": name.strip(), "qty": qty, "place": place}], None, token)
+        st.session_state.inventory_notice = ("success", f"Added {qty:g} · {name.strip()}. Bookmark this pantry link.")
+        st.session_state.pop("manual_stock_id")
+        st.rerun()
+
+
+def log_usage(store, pantry_id, item, reason, amount_key=None):
+    # Streamlit runs callbacks before reloading the pantry. Use the displayed balance
+    # even when another tab updated this item after the form was rendered.
+    available = item["quantity"]
+    amount = st.session_state[amount_key] if amount_key else min(float(available), 1.0)
+    try:
+        store.record_usage(pantry_id, item["id"], available, amount, reason)
+        message = f"Logged {amount:g} {'used' if reason == 'used' else 'thrown out'} · {item['name']}."
+        st.session_state.inventory_notice = ("success", message)
+    except pantry_store.PantryError as error:
+        st.session_state.inventory_notice = ("error", str(error))
+
+
 def show_pantry_item(store, pantry_id: str, item: dict, now: date) -> None:
     when = plan.as_date(item.get("use_by"))
     if when is None:
         status = "no date"
     else:
         left = (when - now).days
-        status = f"use by {day(when)} " + ("(today)" if left == 0 else f"({left} days)"
+        status = f"{plan.date_source(item)} · {day(when)} " + ("(today)" if left == 0 else f"({left} days)"
                                            if left > 0 else "(past its date)")
-    text, used, thrown, opened, frozen = st.columns([5, 1, 1, 1, 1])
-    text.markdown(f"**{md(item.get('name'))}**, {item.get('place') or 'no place'}: {status}")
     key = item["id"]
+    available = float(item["quantity"])
+    st.markdown(f"**{md(item['name'])}** · {available:g} left")
+    bought = plan.as_date(item.get("bought"))
+    location = item.get("place") or "no place"
+    batch = f" · bought {day(bought)}" if bought else ""
+    st.caption(f"{location.capitalize()}{batch} · {status}")
+    usage, opened, frozen = st.columns(3)
+    with usage.popover("Log use or waste"):
+        amount_key = f"amount-{key}-{available}"
+        with st.form(f"usage-{key}-{available}"):
+            st.number_input("Amount in purchase units", min_value=0.01, max_value=available,
+                            value=min(1.0, available), step=0.25, key=amount_key)
+            st.form_submit_button("Log used", on_click=log_usage,
+                                  args=(store, pantry_id, item, "used", amount_key))
+            st.form_submit_button("Log thrown out", on_click=log_usage,
+                                  args=(store, pantry_id, item, "thrown", amount_key))
     try:
-        if used.button("Used", key=f"used-{key}"):
-            store.update(pantry_id, key, {"status": "used"})
-            st.rerun()
-        if thrown.button("Threw out", key=f"thrown-{key}"):
-            store.update(pantry_id, key, {"status": "thrown"})
-            st.rerun()
         if opened.button("Opened", key=f"opened-{key}", disabled=bool(item.get("opened"))):
             store.update(pantry_id, key, plan.pantry_change(item, now, opened=True))
             st.rerun()
@@ -491,39 +585,98 @@ def show_pantry_item(store, pantry_id: str, item: dict, now: date) -> None:
         st.error(str(error))
 
 
-def show_pantry() -> None:
+def show_dinner(items, now, store=None, pantry_id=None) -> None:
+    dinner = plan.dinner_items(items, now)
+    st.subheader("What should I eat tonight?")
+    if not dinner:
+        st.caption("No dated items ready to suggest.")
+        return
+    first = dinner[0]
+    name = first.get("name") or first["item"]
+    st.write(md(plan.dinner_idea(dinner)))
+    st.caption(f"{plan.date_source(first)} · {day(plan.as_date(first['use_by']))}")
+    if store is not None:
+        portion = min(float(first["quantity"]), 1.0)
+        st.button(f"Log {portion:g} used · {md(name)}", key=f"dinner-used-{first['id']}-{first['quantity']}",
+                  on_click=log_usage, args=(store, pantry_id, first, "used"))
+    if st.button("Get a meal idea", key="pantry-idea" if store else "receipt-idea"):
+        question = f"Suggest a dish using {name} first and other listed ingredients if suitable."
+        suggestion = ask_food(question, dinner, [], now)
+        if suggestion:
+            st.markdown(safe_text(suggestion))
+
+
+def show_pantry() -> list | None:
     if not pantry_store.configured():
         st.info("Saved pantries are not set up on this server yet.")
         return
-    pantry_id = st.query_params.get("pantry") or st.session_state.get("pantry_id")
-    if not pantry_id:
-        st.info("Plan a receipt and choose **Save to my pantry**. You will get a private link "
-                "to come back to.")
-        return
+    now = today()
+    notice = st.session_state.pop("inventory_notice", None)
+    if notice:
+        level, message = notice
+        (st.success if level == "success" else st.error)(md(message))
     try:
         store = pantry_store.Pantry()
+        show_manual_add(store)
+        pantry_id = current_pantry_id()
+        if not pantry_id:
+            st.info("Add groceries here or save a receipt to start your pantry. Bookmark its private link.")
+            return
         items = store.items(pantry_id)
     except pantry_store.PantryError as error:
         st.error(str(error))
         return
-    if not items:
-        st.info("This pantry is empty, or the link is not right.")
+    if any("quantity" not in item for item in items):
+        st.error("Pantry quantities need a database update. Run docs/supabase.sql in Supabase.")
         return
-    now = today()
+    if not items:
+        st.info("No groceries on hand.")
+        return []
+    show_dinner(items, now, store, pantry_id)
     st.subheader("This morning")
     show_check(items, now)
     st.subheader("Everything in your pantry")
-    st.markdown("Soonest first. Mark what you used or threw out; opening or freezing an item "
+    st.markdown("Quantities are in purchase units. Log 0.5 for half a package. Opening or freezing an item "
                 "updates its date.")
     for item in items:
         show_pantry_item(store, pantry_id, item, now)
+    return items
 
 
 # --------------------------------------------------------------------------- ask
 
-def show_chat() -> None:
-    st.caption('Ask things like "what should I cook tonight?" or "how long does cooked rice '
-               'keep?" Answers use USDA data and your current plan.')
+def ask_food(question, rows, history, now):
+    if not allow_model_call("questions", now):
+        return None
+    with st.spinner("Checking your food…"):
+        try:
+            result = chat_agent.answer(question, plan.chat_rows(rows, now), history, today=now)
+            budget.record(now, result.usage)
+            return result.text
+        except ValueError as error:
+            return str(error)
+        except Exception:
+            log.exception("chat failed")
+            return "The AI service did not answer. Please try again in a minute."
+
+
+def show_chat(saved_items) -> None:
+    rows = st.session_state.get("rows", [])
+    pantry_id = current_pantry_id()
+    use_pantry = saved_items is not None
+    if use_pantry and rows:
+        use_pantry = st.radio("Ask about", ["My pantry", "This receipt"], horizontal=True) == "My pantry"
+    if use_pantry:
+        rows = saved_items
+        st.caption("Answers use the active groceries in your saved pantry.")
+    elif pantry_id and saved_items is None:
+        st.caption("Your saved pantry could not be loaded. Only this session’s receipt is available.")
+    else:
+        st.caption("Ask about this receipt or look up a food’s USDA storage guidance.")
+    scope = ("pantry", pantry_id) if use_pantry else ("receipt", st.session_state.get("scan_id"))
+    if st.session_state.get("chat_scope") != scope:
+        st.session_state.chat = []
+        st.session_state.chat_scope = scope
     history = st.session_state.setdefault("chat", [])
     for turn in history:
         with st.chat_message(turn["role"]):
@@ -533,20 +686,9 @@ def show_chat() -> None:
     if not question:
         return
     now = today()
-    if not budget.allows(now):
-        st.error(BUDGET_GONE)
+    reply = ask_food(question, rows, history, now)
+    if reply is None:
         return
-    with st.spinner("Checking USDA data..."):
-        try:
-            result = chat_agent.answer(question, st.session_state.get("rows", []), history,
-                                       today=now)
-            reply = result.text
-            budget.record(now, result.usage)
-        except ValueError as error:
-            reply = str(error)
-        except Exception:
-            log.exception("chat failed")
-            reply = "The AI service did not answer. Please try again in a minute."
     history += [{"role": "user", "content": question}, {"role": "assistant", "content": reply}]
     st.rerun()
 
@@ -620,20 +762,22 @@ st.title("Fridge Agent")
 pantry_enabled = pantry_store.configured() or bool(st.query_params.get("pantry"))
 labels = ["Receipt", "My pantry", "Ask about your food"] if pantry_enabled else [
     "Receipt", "Ask about your food"]
-tabs = st.tabs(labels)
+landing_tab = st.session_state.setdefault("landing_tab", "My pantry" if current_pantry_id() else "Receipt")
+tabs = st.tabs(labels, default=landing_tab if landing_tab in labels else "Receipt")
 with tabs[0]:
     result = st.session_state.get("result")
     if result is None:
         show_upload()
     else:
         show_plan(result)
+saved_items = None
 if pantry_enabled:
     with tabs[1]:
-        show_pantry()
+        saved_items = show_pantry()
 with tabs[-1]:
-    show_chat()
+    show_chat(saved_items)
 with st.sidebar:
     st.markdown("### About Fridge Agent")
-    st.write("Storage guidance from USDA FoodKeeper. Possible recall matches from openFDA.")
+    st.write("Storage guidance from USDA FoodKeeper.")
     st.caption("Calendar reminders are created when you approve your plan.")
     st.progress(budget.share_used(today()), text="Today's demo budget used")

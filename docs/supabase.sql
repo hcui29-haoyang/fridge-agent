@@ -24,6 +24,15 @@ create table if not exists items (
   created_at timestamptz not null default now()
 );
 
+-- Also upgrades an existing pantry. Earlier receipts have no scan identifiers.
+alter table items add column if not exists scan_id uuid;
+alter table items add column if not exists receipt_line integer;
+alter table items add column if not exists package_date date;
+-- Each existing active line represents one purchase unit. Closed lines have none left.
+alter table items add column if not exists quantity numeric(10,2) not null default 1
+  check (quantity >= 0);
+update items set quantity = 0 where status in ('used', 'thrown') and quantity <> 0;
+create unique index if not exists items_by_scan_line on items (pantry_id, scan_id, receipt_line);
 create index if not exists items_by_pantry on items (pantry_id, status, use_by);
 
 -- Row Level Security on, with no policies: the public anon key can read nothing.

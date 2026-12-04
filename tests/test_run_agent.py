@@ -7,7 +7,7 @@ from datetime import date
 from PIL import Image
 
 from agent import run
-from tests.fakes import SPINACH_RECALL, FakeOpenFDA, ScriptedChat, reply
+from tests.fakes import ScriptedChat, reply
 
 TODAY = date(2026, 12, 2)
 READING = {"store": "Corner Market", "printed_date": "2016-05-20", "lines": [
@@ -31,17 +31,15 @@ def test_photo_to_plan_with_code_filling_the_gaps():
         reply(json.dumps(READING)),                                                     # reader
         reply(calls=[("c1", "lookup_storage", json.dumps({"items": [{"line": 0}]}))]),  # one line
         reply("Use the chicken first, by Dec 3."))                                       # answer
-    result = run.run_agent(photo(), today=TODAY, chat=chat,
-                           http_get=FakeOpenFDA([SPINACH_RECALL]))
+    result = run.run_agent(photo(), today=TODAY, chat=chat)
     assert result.bought == TODAY                     # printed in 2016, so today is suggested
     assert (result.summary, result.stopped) == ("Use the chicken first, by Dec 3.", None)
     rows = {row["line"]: row for row in result.rows}
     assert rows[0]["use_by"] == "2026-12-03"
     assert rows[1]["note"] == "not food"
     assert rows[2]["usda_match"] == "Lettuce, leaf, spinach"           # the app looked it up
-    assert rows[2]["recalls"][0]["recall_number"] == SPINACH_RECALL["recall_number"]
     assert [(entry["tool"], entry["by"]) for entry in result.log] == [
-        ("lookup_storage", "agent"), ("lookup_storage", "app"), ("check_recalls", "app")]
+        ("lookup_storage", "agent"), ("lookup_storage", "app")]
     agent_view = chat.requests[1]["messages"][1]["content"]
     assert "BNLS CHKN BRST" not in agent_view and "boneless chicken breast" in agent_view
     assert result.usage == {"input_tokens": 300, "output_tokens": 60}
