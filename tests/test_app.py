@@ -213,13 +213,22 @@ def test_sample_foods_and_storage_filters_reflect_the_same_plan():
     assert "ripe fruit" in scene
     page.button(key="sample").click().run()
     rows = page.session_state["rows"]
-    page.pills(key="food_view").select("pantry").run()
+    page.pills(key="food_view").select("fridge").run()
     assert not page.exception
-    shelf = next(e.proto.body for e in page.get("html") if 'class="storage-shelf' in e.proto.body)
-    assert "potatoes" in shelf and "zucchini" not in shelf
-    page.pills(key="food_view").select("freezer").run()
+    picture = next(e.proto.body for e in page.get("html") if "fa-zone-pantry" in e.proto.body)
+    pantry = picture[picture.index("fa-zone-pantry"):]
+    assert "potatoes" in pantry.split("fa-zone-freezer")[0] and "zucchini" not in pantry.split("fa-zone-freezer")[0]
+    assert page.session_state["rows"] == rows and "ics" not in page.session_state
+
+
+def test_fridge_view_shows_every_planned_food_on_its_shelf():
+    page = app().run()
+    page.button(key="sample").click().run()
+    rows = page.session_state["rows"]
+    page.pills(key="food_view").select("fridge").run()
     assert not page.exception
-    assert any("No items assigned to the freezer" in e.value for e in page.caption)
+    picture = next(e.proto.body for e in page.get("html") if "fa-zone-fridge" in e.proto.body)
+    assert picture.count("fa-tile ") == len(rows)
     assert page.session_state["rows"] == rows and "ics" not in page.session_state
 
 
