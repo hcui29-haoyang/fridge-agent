@@ -249,7 +249,26 @@ def test_saving_a_printed_date_updates_the_plan_and_requires_new_approval():
     milk = next(row for row in page.session_state["rows"] if row["item"] == "whole milk")
     assert milk["use_by"] == when.isoformat() and milk["remind"]
     assert "ics" not in page.session_state
-    assert not any(widget.label == "Printed date" for widget in page.date_input)
+    assert not any(widget.key == f"package-{milk['line']}" for widget in page.date_input)
+    assert any(toast.value.startswith("Saved whole milk: use by") for toast in page.toast)
+
+
+def test_package_dates_ask_for_the_use_by_date_not_the_made_date():
+    page = app(planned_result()).run()
+    use_by = [widget for widget in page.date_input if widget.label == "Use-by date on the package"]
+    assert len(use_by) == 2                             # the milk popover and the item editor
+    assert all("Not the date it was made or packed" in widget.help for widget in use_by)
+
+
+def test_saving_an_item_says_what_was_saved_or_that_nothing_changed():
+    page = app(planned_result()).run()
+    next(w for w in page.selectbox if w.label == "USDA food match").set_value(297)   # potatoes
+    next(b for b in page.button if b.label == "Save item").click().run()
+    assert not page.exception
+    assert any(msg.value.startswith("Saved ") and "use by" in msg.value for msg in page.success)
+    next(b for b in page.button if b.label == "Save item").click().run()          # no edits
+    assert any(msg.value == "No changes to save." for msg in page.info)
+    assert not any(msg.value.startswith("Saved ") for msg in page.success)
 
 
 def test_sample_foods_and_storage_filters_reflect_the_same_plan():

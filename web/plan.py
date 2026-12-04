@@ -13,7 +13,7 @@ from agent import tools
 from food import calendar_file, expiry, foodkeeper, matcher
 from web.receipt_rows import editable_row
 
-PRINTED_EARLIER = " The printed package date is earlier, so it is used."
+PRINTED_EARLIER = " The package's use-by date is earlier, so it is used."
 EDITABLE = ("remind", "item", "place", "opened", "package_date")
 COLUMNS = ("remind", "item", "status", "use_by", "place", "opened", "package_date",
            "usda_match", "note")
@@ -241,7 +241,7 @@ def package_date_for(item: dict) -> date | None:
 def date_source(item: dict) -> str:
     printed = package_date_for(item)
     if item.get("place") != "freezer" and printed and printed == as_date(item.get("use_by")):
-        return "Printed package date"
+        return "Package use-by date"
     if "name" in item and not item.get("scan_id") and not printed and item.get("opened"):
         return "Saved planning date"
     return "USDA freezer quality guide" if item.get("place") == "freezer" else "USDA storage guide"

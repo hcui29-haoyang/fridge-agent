@@ -120,7 +120,7 @@ def test_opening_a_saved_milk_preserves_printed_date_including_old_rows():
         changed = plan.pantry_change(item, date(2026, 12, 4), opened=True)
         assert changed["opened_on"] == "2026-12-04"
         assert changed["use_by"] == changed["package_date"] == "2026-12-05"
-        assert plan.date_source({**item, **changed}) == "Printed package date"
+        assert plan.date_source({**item, **changed}) == "Package use-by date"
 
 
 def test_recalculating_an_open_receipt_keeps_the_original_opening_day():
@@ -158,7 +158,7 @@ def test_an_earlier_printed_date_replaces_the_usda_date_for_bananas():
     dated = edit(rows, 0, package_date=printed)[0]
     assert dated["use_by"] == "2026-12-04"
     assert dated["note"].endswith(plan.PRINTED_EARLIER)
-    assert plan.date_source(dated) == "Printed package date"
+    assert plan.date_source(dated) == "Package use-by date"
     assert edit(rows, 0, package_date=date(2027, 1, 1))[0]["use_by"] == usda
 
 

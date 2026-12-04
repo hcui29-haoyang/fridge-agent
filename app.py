@@ -168,6 +168,19 @@ def start_over() -> None:
     st.rerun()
 
 
+USE_BY_HELP = ("The date after “Use by”, “Best by”, “Sell by” or “Exp” on the package. "
+               "Not the date it was made or packed.")
+
+
+def saved_message(row: dict) -> str:
+    """One line confirming a save, with the date it gives, so the user sees it worked."""
+    when = plan.as_date(row.get("use_by"))
+    if when is None:
+        return f"Saved {md(row['item'])}. It has no use-by date yet, so no reminder."
+    reminder = "" if row.get("remind") else " It is not in your reminders."
+    return f"Saved {md(row['item'])}: use by {day(when)}, {row.get('place') or 'no storage place'}.{reminder}"
+
+
 def show_item_editor(result, now: date) -> None:
     lines = {line["line"]: line for line in result.rows if line.get("is_food")}
     if not lines:
@@ -195,10 +208,15 @@ def show_item_editor(result, now: date) -> None:
         place = st.selectbox("Store in", places, index=0, help="Choose a place to override the food’s default.",
                              format_func=lambda v: v.title() if v else f"Automatic (currently {current_place})")
         opened = st.checkbox("Opened", value=bool(row["opened"]))
-        printed = st.date_input("Date printed on the package", value=plan.as_date(row["package_date"]))
+        printed = st.date_input("Use-by date on the package", value=plan.as_date(row["package_date"]),
+                                help=USE_BY_HELP)
         remind = st.checkbox("Include in reminders", value=bool(row["remind"] or not row["use_by"]))
-        if not st.form_submit_button("Save item"):
-            return
+        submitted = st.form_submit_button("Save item")
+    saved = st.session_state.pop("item_saved", None)     # set by the save below, before its rerun
+    if not submitted:
+        if saved:
+            st.success(saved, icon=":material/check_circle:")
+        return
     name = name.strip() or row["item"]
     if chosen != row["usda_id"] and name == row["item"] and chosen is not None:
         name = products[chosen]
@@ -216,11 +234,13 @@ def show_item_editor(result, now: date) -> None:
         rows.append(updated)
         rows.sort(key=lambda item: item["line"])
     elif updated == row:
+        st.info("No changes to save.")
         return
     else:
         rows[index] = updated
     st.session_state.pop("ics", None)
     st.session_state.edit_version = st.session_state.get("edit_version", 0) + 1
+    st.session_state.item_saved = saved_message(updated)
     st.rerun()
 
 
@@ -290,22 +310,27 @@ def show_priorities(now: date) -> None:
     else:
         st.caption("No upcoming dates in this receipt.")
 
+    saved = st.session_state.pop("package_saved", None)  # set by "Save date" below, before its rerun
+    if saved:
+        st.toast(saved, icon=":material/check_circle:")
     missing = [row for row in rows if not row["package_date"] and row["note"].endswith(plan.NO_DATE)]
     if missing:
         st.subheader("Check the package")
         for row in missing:
             number = row["line"]
-            with st.popover(f"Add printed date · {md(row['item'])}", icon=":material/event:"):
+            with st.popover(f"Add use-by date · {md(row['item'])}", icon=":material/event:"):
                 with st.form(f"package-form-{number}"):
-                    when = st.date_input("Printed date", value=None, key=f"package-{number}")
+                    when = st.date_input("Use-by date on the package", value=None, key=f"package-{number}",
+                                         help=USE_BY_HELP)
                     if st.form_submit_button("Save date"):
                         if when is None:
-                            st.warning("Choose the date printed on the package.")
+                            st.warning("Choose the use-by date from the package.")
                         else:
-                            updated = dict(row, package_date=when)
-                            rows[rows.index(row)] = plan.recompute(updated, st.session_state.bought, now)
+                            updated = plan.recompute(dict(row, package_date=when), st.session_state.bought, now)
+                            rows[rows.index(row)] = updated
                             st.session_state.pop("ics", None)
                             st.session_state.edit_version = st.session_state.get("edit_version", 0) + 1
+                            st.session_state.package_saved = saved_message(updated)
                             st.rerun()
 
 
@@ -324,7 +349,7 @@ def show_summary(now: date) -> None:
                 help=f"Planned date within {calendar_file.SOON_DAYS} days.")
     past.metric("Past date", counts["past"], border=True)
     no_date.metric("No date yet", counts["no_date"], border=True,
-                   help="Foods dated by the package (add the printed date), "
+                   help="Foods dated by the package (add its use-by date), "
                         "foods that keep indefinitely, and foods not in USDA data.")
 
 
