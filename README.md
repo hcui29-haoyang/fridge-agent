@@ -8,6 +8,22 @@ calendar file of reminders once you approve them.
 - **Start here:** [HANDOFF.md](HANDOFF.md): where things stand and every next step
 - Plan and decisions: [docs/PLAN.md](docs/PLAN.md)
 
+## Receipt review updates
+
+- Scan or upload a receipt, or try the interactive sample without an API key.
+- See which foods to use first, or browse by fridge, pantry, or freezer.
+- Correct a food match using the original receipt text. Saving an edit updates its use-by date.
+- Review your reminders, then download and import the calendar file.
+
+All 164 offline tests pass. Phone camera capture and calendar alerts still need device testing.
+
+To start a branch from this version:
+
+```sh
+git fetch origin
+git switch -c my-receipt-change origin/ux/updated-preview
+```
+
 ## Set up
 
 You need Python 3.12 ([python.org](https://www.python.org/downloads/); on Windows tick
