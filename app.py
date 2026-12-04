@@ -56,7 +56,7 @@ def safe_text(text) -> str:
 
 
 def day(value: date) -> str:
-    return f"{value:%a %b} {value.day}"
+    return plan.day_text(value, today())
 
 
 # --------------------------------------------------------------------------- plan a receipt
@@ -463,6 +463,10 @@ def show_plan(result) -> None:
         if st.button("Back to upload", icon=":material/arrow_back:", key="exit_sample"):
             start_over()
         st.info("Recorded sample receipt · dates start today.")
+    elif result.printed_date and result.printed_date != st.session_state.bought:
+        st.warning(f"This receipt was printed {day(result.printed_date)}, but dates count from "
+                   f"{day(st.session_state.bought)}. If you bought it on the printed date, "
+                   "change the purchase date under Edit items.")
     planned = {row["line"] for row in st.session_state.rows}
     problems = [md(problem) for problem in result.problems
                 if "could not be read clearly; check them in the table" not in problem]
@@ -556,7 +560,7 @@ def show_pantry_item(store, pantry_id: str, item: dict, now: date) -> None:
         status = "no date"
     else:
         left = (when - now).days
-        status = f"{plan.date_source(item)} · {day(when)} " + ("(today)" if left == 0 else f"({left} days)"
+        status = f"{plan.date_source(item)} · {day(when)} " + ("(today)" if left == 0 else f"({plan.days_text(left)})"
                                            if left > 0 else "(past its date)")
     key = item["id"]
     available = float(item["quantity"])

@@ -13,7 +13,7 @@ from datetime import date
 from html import escape
 
 from food import calendar_file
-from web.plan import as_date
+from web.plan import as_date, day_text
 
 ZONES = (("fridge", "❄️", "Fridge", "#EAF4FB", "#B7D7EA"),
          ("pantry", "🏠", "Pantry", "#FBF3E4", "#E3CFA6"),
@@ -169,7 +169,7 @@ def tile(row: dict, today: date) -> str:
     name = row.get("item") or "item"
     tip = f"{name}: {label}"
     if when:
-        tip += f" (use by {when:%a %b} {when.day})"
+        tip += f" (use by {day_text(when, today)})"
     if row.get("usda_match"):
         tip += f". USDA entry: {row['usda_match']}"
     if row.get("tips"):

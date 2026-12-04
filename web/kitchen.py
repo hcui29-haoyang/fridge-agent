@@ -22,7 +22,7 @@ def use_by_text(row, now):
     when = plan.as_date(row["use_by"])
     if when is None:
         return "No planned date"
-    stamp = f"{when:%b} {when.day}"
+    stamp = plan.day_text(when, now, weekday=False)
     return f"{plan.date_source(row)} · {stamp}"
 
 

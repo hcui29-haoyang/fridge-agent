@@ -160,3 +160,15 @@ def test_an_earlier_printed_date_replaces_the_usda_date_for_bananas():
     assert dated["note"].endswith(plan.PRINTED_EARLIER)
     assert plan.date_source(dated) == "Printed package date"
     assert edit(rows, 0, package_date=date(2027, 1, 1))[0]["use_by"] == usda
+
+
+def test_far_dates_show_the_year_so_they_never_look_like_this_week():
+    assert plan.day_text(date(2026, 12, 5), TODAY) == "Sat Dec 5"
+    assert plan.day_text(date(2027, 1, 4), TODAY) == "Mon Jan 4"
+    assert plan.day_text(date(2027, 12, 4), TODAY) == "Sat Dec 4, 2027"
+    assert plan.day_text(date(2025, 11, 9), TODAY) == "Sun Nov 9, 2025"
+    assert plan.day_text(date(2029, 12, 4), TODAY, weekday=False) == "Dec 4, 2029"
+
+
+def test_one_day_is_singular():
+    assert plan.days_text(1) == "1 day" and plan.days_text(3) == "3 days"

@@ -135,13 +135,28 @@ def status_for(use_by, today: date) -> str:
     return f"🟢 {left} days"
 
 
+FAR_DAYS = 180   # dates further away than this also show the year
+
+
+def day_text(when: date, today: date | None = None, weekday: bool = True) -> str:
+    """ "Sat Dec 5", or "Sat Dec 4, 2027" when the date is more than about six months
+    away, so a pantry date years out never looks like this week."""
+    today = today or date.today()
+    text = f"{when:%a %b} {when.day}" if weekday else f"{when:%b} {when.day}"
+    return text + (f", {when.year}" if abs((when - today).days) > FAR_DAYS else "")
+
+
+def days_text(days: int) -> str:
+    return "1 day" if days == 1 else f"{days} days"
+
+
 def table(rows: list, today: date | None = None) -> list[dict]:
     """The visible columns, in order, for st.data_editor; dates shown as "Sat Dec 5"."""
     shown = []
     for row in rows:
         cells = {key: row.get(key) for key in COLUMNS}
         when = as_date(row.get("use_by"))
-        cells["use_by"] = f"{when:%a %b} {when.day}" if when else ""
+        cells["use_by"] = day_text(when, today) if when else ""
         cells["status"] = status_for(when, today) if today else ""
         shown.append(cells)
     return shown
@@ -169,7 +184,7 @@ def _item_line(item: dict, raw: dict) -> str:
         return f"{name}: {item.get('note') or tools.NOT_IN_USDA}"
     when = as_date(item.get("use_by"))
     place = PLACE_LABELS.get(item.get("place"), item.get("place") or "no place")
-    dated = f"use by {when:%a %b} {when.day}" if when else (item.get("note") or "no date")
+    dated = f"use by {day_text(when)}" if when else (item.get("note") or "no date")
     return f"{name} → {item['usda_match']} · {place} · {dated}"
 
 

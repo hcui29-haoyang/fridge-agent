@@ -130,6 +130,25 @@ def test_the_sample_is_not_kept_under_earlier_receipts():
     assert not any(button.key == "earlier-0" for button in page.button)
 
 
+def test_an_old_printed_date_is_called_out_when_dates_count_from_today():
+    # A Costco receipt printed a year ago: the app counts from today, and must say so.
+    import dataclasses
+    from datetime import date as _day
+    result = dataclasses.replace(planned_result(), printed_date=_day(2025, 11, 9))
+    page = app(result).run()
+    assert not page.exception
+    shown = " ".join(element.value for element in page.warning)
+    assert "printed Sun Nov 9, 2025" in shown and "change the purchase date" in shown
+
+
+def test_no_date_warning_when_the_printed_date_is_the_purchase_date():
+    import dataclasses
+    result = planned_result()
+    result = dataclasses.replace(result, printed_date=result.bought)
+    page = app(result).run()
+    assert not any("dates count from" in element.value for element in page.warning)
+
+
 def test_the_agent_panel_lists_each_tool_call():
     result = planned_result()
     steps = plan.agent_steps(result)
