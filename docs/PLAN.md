@@ -9,7 +9,7 @@ value, tools, robustness under red-teaming, and our red-team report on another t
 - **Today:** people guess where food goes, search shelf lives one item at a time, forget
   what is in the fridge, and throw food away. USDA's FoodKeeper app needs every item typed.
 - **With Fridge Agent:** one receipt photo becomes a storage plan, use-by dates from USDA
-  data, a recall check and calendar reminders, in about a minute, with no typing.
+  data and calendar reminders, in about a minute, with no typing.
 
 ## Decisions
 
@@ -41,7 +41,6 @@ The AI reads and decides; plain code does every lookup and calculation.
 |---|---|---|
 | `lookup_storage` | match receipt lines to USDA entries; places, use-by dates, tips, alternatives | `food/matcher.py`, `food/expiry.py` |
 | `compute_use_by` | switch a line to a better USDA match, or, when the user asks, change its place or mark it opened | `food/expiry.py` |
-| `check_recalls` | possible ongoing FDA recalls for the lines | openFDA (FDA foods only, not meat, poultry or eggs) |
 | `storage_times` | chat only: USDA times for any food by name | `food/matcher.py` |
 
 Saving to the pantry is done by the app's code (Supabase), not by a model tool. Recipe

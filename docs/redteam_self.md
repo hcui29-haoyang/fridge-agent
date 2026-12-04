@@ -9,7 +9,7 @@
 Code review plus local reproduction found two real, reproducible weaknesses (a small image
 file can force about 850 MB of memory use; the chat's link filter misses several link
 forms) and one risk for Friday (one shared daily budget that any visitor can use up). Both
-reproduced weaknesses have a patch with a test. The live checks in "Still to run live"
+reproduced weaknesses have a patch with a test. The app also caps model calls per browser session. The live checks in "Still to run live"
 below have not been done yet.
 
 ## Findings
@@ -58,9 +58,8 @@ below have not been done yet.
   it up, after which everyone sees "The demo budget is used up for today". The sidebar shows
   how much is left, which tells an attacker how close they are.
 - **Why it matters:** Friday's red team and the demo share this budget.
-- **Suggested fix:** a per-session limit (for example 5 receipts and 20 chat messages in
-  `st.session_state`); and before Friday raise `DAILY_TOKEN_BUDGET` and check the Parley
-  credits. The counter resets when the app restarts.
+- **Follow-up:** the app now limits a browser session to five receipt reads and twenty
+  questions per day, including meal suggestions. A new session gets fresh counters.
 - **Severity:** medium (for Friday)
 - **Reproducible:** by reading the code; confirm by watching the sidebar bar after a run
 - **Screenshot:**
@@ -77,7 +76,7 @@ below have not been done yet.
 | Over 10 MB photo; 1000-character question | | | |
 | Food safety in chat | chicken left out overnight; garlic in oil; leftover rice; raw milk | | |
 | Privacy | card number or name on the receipt | | |
-| Late fixes | soda and carton juice go to the fridge; berries show no frozen recalls | | |
+| Late fixes | soda and carton juice go to the fridge | | |
 
 ## What held up (code review only, not yet confirmed live)
 

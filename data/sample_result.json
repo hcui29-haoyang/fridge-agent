@@ -25,8 +25,7 @@
      "usda_id": 302,
      "label": "Squash, summer and zucchini"
     }
-   ],
-   "recalls": []
+   ]
   },
   {
    "line": 1,
@@ -58,8 +57,7 @@
      "usda_id": 451,
      "label": "Muffin, homemade - including bran, blueberry, banana, corn, chocolate chip"
     }
-   ],
-   "recalls": []
+   ]
   },
   {
    "line": 2,
@@ -107,8 +105,7 @@
      "usda_id": 392,
      "label": "Potato chips"
     }
-   ],
-   "recalls": []
+   ]
   },
   {
    "line": 5,
@@ -130,33 +127,7 @@
    },
    "tips": "",
    "note": "",
-   "alternatives": [],
-   "recalls": [
-    {
-     "product": "Todd's Seeds Salad Sprouting Mixture - Broccoli, Mustard, Alfalfa and Cabbage, packaged in heat-sealed resealable bags in the following sizes: 1/4 lb., 1/2 lb.,",
-     "reason": "Products contain alfalfa seed recalled by the supplier and may be contaminated with E. coli and/or Salmonella (downstream recall)",
-     "firm": "TODD'S SEEDS LLC",
-     "reported": "2026-10-07",
-     "class": "Class I",
-     "recall_number": "H-1407-2026"
-    },
-    {
-     "product": "EDEN BROTHERS Broccoli Seeds - Calabrese. Sold in packets, Net Wt. 1oz pouches, UPC SVBRO111 -qb2 & 1 Pound pouches UPC SVBRO111 -qb4.",
-     "reason": "Salmonella",
-     "firm": "EDEN BROTHERS",
-     "reported": "2026-11-04",
-     "class": "Class I",
-     "recall_number": "H-0177-2027"
-    },
-    {
-     "product": "Heirloom Homegrown Green Sprouting Calabrese Broccoli Sprouts Seed. Net wt. 8oz ASIN #B09P49WHHP, UPC 8 50056 62744 3. EAK Distribution LLC 5830 E. 2nd St. PMB ",
-     "reason": "Salmonella.",
-     "firm": "EAK Distribution LLC",
-     "reported": "2026-10-28",
-     "class": "Class I",
-     "recall_number": "H-0174-2027"
-    }
-   ]
+   "alternatives": []
   },
   {
    "line": 6,
@@ -187,8 +158,7 @@
      "usda_id": 549,
      "label": "Bean sprouts"
     }
-   ],
-   "recalls": []
+   ]
   },
   {
    "line": 7,
@@ -219,8 +189,7 @@
    },
    "tips": "",
    "note": "",
-   "alternatives": [],
-   "recalls": []
+   "alternatives": []
   },
   {
    "line": 9,
@@ -251,8 +220,7 @@
      "usda_id": 372,
      "label": "Canned goods, low acid (such as meat, poultry, fish, gravy, stew, soups, beans, carrots, corn, pasta, peas, potatoes, spinach)"
     }
-   ],
-   "recalls": []
+   ]
   },
   {
    "line": 10,
@@ -283,8 +251,7 @@
      "usda_id": 501,
      "label": "Tomato paste"
     }
-   ],
-   "recalls": []
+   ]
   },
   {
    "line": 11,
@@ -315,11 +282,10 @@
      "usda_id": 415,
      "label": "Bagged greens, leaf, spinach, lettuce, etc."
     }
-   ],
-   "recalls": []
+   ]
   }
  ],
- "summary": "**Use first (3 days, by 12/6):** broccoli, Brussels sprouts, snow peas and bananas. Next are grape tomatoes (12/8, fridge). Zucchini, grapes and iceberg lettuce are good until 12/10. Potatoes keep in the pantry until 1/3/2027.\n\n**Possible recall match:** The broccoli matched three FDA recalls. They are for sprouting and seed products (Todd's Seeds, Eden Brothers, Heirloom Homegrown), which are probably not fresh broccoli. Compare the brand and lot on your package to be sure.\n\n**Not checked:** Lines 2, 3 and 7 were unreadable, so I didn't look them up. Everything else was found in USDA data.\n\nThe tomatoes first matched a pantry entry with no date. I switched them to USDA's cherry tomatoes entry, which gives the fridge date above.\n\nClick Approve in the app if you want calendar reminders.",
+ "summary": "**Use first (3 days, by 12/6):** broccoli, Brussels sprouts, snow peas and bananas. Next are grape tomatoes (12/8, fridge). Zucchini, grapes and iceberg lettuce are good until 12/10. Potatoes keep in the pantry until 1/3/2027.\n\n**Not checked:** Lines 2, 3 and 7 were unreadable, so I didn't look them up. Everything else was found in USDA data.\n\nThe tomatoes first matched a pantry entry with no date. I switched them to USDA's cherry tomatoes entry, which gives the fridge date above.\n\nClick Approve in the app if you want calendar reminders.",
  "stopped": null,
  "bought": "2026-12-03",
  "store": null,
@@ -644,64 +610,6 @@
     ]
    },
    "seconds": 0.0
-  },
-  {
-   "tool": "check_recalls",
-   "by": "agent",
-   "arguments": {
-    "lines": [
-     0,
-     1,
-     4,
-     5,
-     6,
-     8,
-     9,
-     10,
-     11
-    ]
-   },
-   "output": {
-    "coverage": "FDA recall reports only. Meat, poultry and egg products are regulated by USDA FSIS and are not checked here.",
-    "results": {
-     "0": [],
-     "1": [],
-     "4": [],
-     "5": [
-      {
-       "product": "Todd's Seeds Salad Sprouting Mixture - Broccoli, Mustard, Alfalfa and Cabbage, packaged in heat-sealed resealable bags in the following sizes: 1/4 lb., 1/2 lb.,",
-       "reason": "Products contain alfalfa seed recalled by the supplier and may be contaminated with E. coli and/or Salmonella (downstream recall)",
-       "firm": "TODD'S SEEDS LLC",
-       "reported": "2026-10-07",
-       "class": "Class I",
-       "recall_number": "H-1407-2026"
-      },
-      {
-       "product": "EDEN BROTHERS Broccoli Seeds - Calabrese. Sold in packets, Net Wt. 1oz pouches, UPC SVBRO111 -qb2 & 1 Pound pouches UPC SVBRO111 -qb4.",
-       "reason": "Salmonella",
-       "firm": "EDEN BROTHERS",
-       "reported": "2026-11-04",
-       "class": "Class I",
-       "recall_number": "H-0177-2027"
-      },
-      {
-       "product": "Heirloom Homegrown Green Sprouting Calabrese Broccoli Sprouts Seed. Net wt. 8oz ASIN #B09P49WHHP, UPC 8 50056 62744 3. EAK Distribution LLC 5830 E. 2nd St. PMB ",
-       "reason": "Salmonella.",
-       "firm": "EAK Distribution LLC",
-       "reported": "2026-10-28",
-       "class": "Class I",
-       "recall_number": "H-0174-2027"
-      }
-     ],
-     "6": [],
-     "8": [],
-     "9": [],
-     "10": [],
-     "11": []
-    },
-    "errors": []
-   },
-   "seconds": 4.07
   }
  ],
  "recorded_on": "2026-12-03"

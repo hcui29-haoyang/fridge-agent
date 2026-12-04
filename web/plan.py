@@ -16,7 +16,7 @@ from web.receipt_rows import editable_row
 PRINTED_EARLIER = " The printed package date is earlier, so it is used."
 EDITABLE = ("remind", "item", "place", "opened", "package_date")
 COLUMNS = ("remind", "item", "status", "use_by", "place", "opened", "package_date",
-           "usda_match", "note", "recall")
+           "usda_match", "note")
 PLACE_LABELS = {"fridge": "❄️ fridge", "pantry": "🏠 pantry", "freezer": "🧊 freezer"}
 NO_DATE = " No reminder: no date entered."
 MAX_STEP_LINES = 25
@@ -51,6 +51,11 @@ def skipped_lines(result) -> list[dict]:
 def recompute(row: dict, bought: date, today: date) -> dict:
     """One row with its USDA match (if the name changed) and its dates updated."""
     row = dict(row)
+    row["opened_on"] = (as_date(row.get("opened_on")) or today).isoformat() if row.get("opened") else None
+    if row.get("review"):
+        row.update(usda_match=None, usda_id=None, place=None, use_by=None, days_left=None,
+                   remind=False, tips="", note="Confirm this receipt item before assigning a date.")
+        return row
     name = tools.clean_name(row.get("item"))
     if name and name != row.get("matched_name"):       # the user fixed a misread name
         product = matcher.match(name)["product"]
@@ -68,13 +73,13 @@ def recompute(row: dict, bought: date, today: date) -> dict:
         place = "freezer" if frozen else expiry.default_place(product)
     opened = bool(row.get("opened"))
     when = (expiry.use_by(product, bought, place, opened=opened,
-                          opened_on=today if opened else None,
+                          opened_on=as_date(row["opened_on"]),
                           package_date=as_date(row.get("package_date"))) if place else None)
     note = tools.note_for(product, place, when) if place else "USDA gives no storage place."
     if when is None and place and expiry.goes_by_package(product, place):
         note += NO_DATE
     printed = as_date(row.get("package_date"))
-    if when and printed and when == printed and not expiry.goes_by_package(product, place):
+    if when and printed and when == printed and place != "freezer" and not expiry.goes_by_package(product, place):
         note += PRINTED_EARLIER
     row.update(usda_match=product["label"], place=place, use_by=when.isoformat() if when else None,
                days_left=expiry.days_left(when, today) if when else None, note=note,
@@ -152,7 +157,6 @@ def summary(rows: list, today: date) -> dict:
 TOOL_TITLES = {
     "lookup_storage": "Looked up foods in USDA FoodKeeper",
     "compute_use_by": "Switched to a better USDA match",
-    "check_recalls": "Checked FDA recalls (openFDA)",
     "storage_times": "Looked up USDA storage times",
 }
 
@@ -187,12 +191,6 @@ def agent_steps(result) -> list[dict]:
         title = TOOL_TITLES.get(entry.get("tool"), entry.get("tool", "tool"))
         if isinstance(output, dict) and output.get("error"):
             lines = [f"Error: {output['error']}"]
-        elif entry.get("tool") == "check_recalls":
-            found = sum(len(v) for v in (output.get("results") or {}).values())
-            checked = len(output.get("results") or {})
-            lines = [f"{checked} foods checked, {found} possible recall"
-                     + ("" if found == 1 else "s")]
-            lines += [f"Note: {error}" for error in (output.get("errors") or [])[:3]]
         else:
             items = output.get("items") or []
             lines = [_item_line(item, raw) for item in items[:MAX_STEP_LINES]]
@@ -208,8 +206,30 @@ def agent_steps(result) -> list[dict]:
 
 def reminders(rows: list, today: date) -> list[dict]:
     return calendar_file.propose_reminders(
-        [{"name": row["item"], "use_by": row["use_by"]} for row in rows
+        [{"name": row["item"], "use_by": row["use_by"], "source": date_source(row)} for row in rows
          if row.get("remind") and row.get("use_by")], today)
+
+
+def package_date_for(item: dict) -> date | None:
+    printed = as_date(item.get("package_date"))
+    if printed or item.get("scan_id") or item.get("opened"):
+        return printed
+    # Old saved rows stored only the resulting date. For an unopened package-dated
+    # item, that date could only have come from the package.
+    if "name" in item and item.get("place") and item.get("usda_id") is not None:
+        product = foodkeeper.get_product(item["usda_id"])
+        if product and expiry.goes_by_package(product, item["place"]):
+            return as_date(item.get("use_by"))
+    return None
+
+
+def date_source(item: dict) -> str:
+    printed = package_date_for(item)
+    if item.get("place") != "freezer" and printed and printed == as_date(item.get("use_by")):
+        return "Printed package date"
+    if "name" in item and not item.get("scan_id") and not printed and item.get("opened"):
+        return "Saved planning date"
+    return "USDA freezer quality guide" if item.get("place") == "freezer" else "USDA storage guide"
 
 
 def pantry_change(item: dict, today: date, *, opened: bool = False,
@@ -221,11 +241,16 @@ def pantry_change(item: dict, today: date, *, opened: bool = False,
     is_open = opened or bool(item.get("opened"))
     opened_on = today if opened else as_date(item.get("opened_on"))
     bought = as_date(item.get("bought")) or today
-    when = (expiry.use_by(product, bought, place, opened=is_open, opened_on=opened_on)
+    printed = package_date_for(item)
+    when = (expiry.use_by(product, bought, place, opened=is_open, opened_on=opened_on,
+                          package_date=printed)
             if product and place else None)
-    return {"place": place, "opened": is_open,
-            "opened_on": opened_on.isoformat() if opened_on else None,
-            "use_by": when.isoformat() if when else None}
+    changes = {"place": place, "opened": is_open,
+               "opened_on": opened_on.isoformat() if opened_on else None,
+               "use_by": when.isoformat() if when else None}
+    if printed:
+        changes["package_date"] = printed.isoformat()
+    return changes
 
 
 def morning_check(items: list, on: date) -> dict:
@@ -239,9 +264,47 @@ def morning_check(items: list, on: date) -> dict:
         name = row.get("item") or row.get("name") or "item"
         left = (when - on).days
         if left < 0:
-            past.append({"name": name, "use_by": when, "days_left": left})
+            past.append({"name": name, "use_by": when, "days_left": left, "source": date_source(row)})
         elif left <= calendar_file.SOON_DAYS:
-            soon.append({"name": name, "use_by": when, "days_left": left})
+            soon.append({"name": name, "use_by": when, "days_left": left, "source": date_source(row)})
     def key(entry):
         return entry["use_by"], entry["name"]
     return {"soon": sorted(soon, key=key), "past": sorted(past, key=key)}
+
+
+def chat_rows(items: list, on: date) -> list[dict]:
+    rows = []
+    for item in items:
+        when = as_date(item.get("use_by"))
+        rows.append({**item, "item": item.get("item") or item.get("name"),
+                     "days_left": (when - on).days if when else None,
+                     "date_source": date_source(item) if when else None,
+                     "pending_confirmation": bool(item.get("review"))})
+    return rows
+
+
+def dinner_items(items: list, on: date) -> list[dict]:
+    """Active, identified groceries with a current date, soonest first."""
+    return sorted((item for item in items
+                   if item.get("status", "active") == "active" and item.get("usda_id") is not None
+                   and not item.get("review")
+                   and (as_date(item.get("use_by")) or date.min) >= on),
+                  key=lambda item: (as_date(item["use_by"]), item.get("name") or item.get("item")))
+
+
+def dinner_idea(items: list) -> str:
+    first = items[0]
+    name = first.get("name") or first["item"]
+    product = foodkeeper.get_product(first["usda_id"]) or {}
+    if product.get("subcategory") == "Fresh Vegetables":
+        for other in items[1:]:
+            other_name = other.get("name") or other["item"]
+            companion = foodkeeper.get_product(other["usda_id"]) or {}
+            if other_name != name and companion.get("subcategory") == "Fresh Vegetables":
+                return f"Make a vegetable soup with {name} and {other_name}."
+        return f"Make a vegetable side with {name} for tonight’s meal."
+    if product.get("subcategory") == "Fresh Fruits":
+        return f"Serve {name} as a fruit side or dessert tonight."
+    if product.get("category") in {"Meat", "Poultry", "Seafood"}:
+        return f"Use {name} as the main ingredient in a rice bowl if you have rice."
+    return f"Use {name} first tonight."

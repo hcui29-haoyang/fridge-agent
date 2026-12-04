@@ -7,7 +7,7 @@ Two steps, so nothing is written before the user approves:
 
 One event per use-by date at 9:00, titled "Use soon: chicken, spinach", with alerts
 three days before, one day before and on the day. The next morning a second event,
-"Past date, throw out: chicken, spinach", says to throw out whatever was not used.
+"Review groceries: chicken, spinach", prompts a check of unused groceries.
 Times are "floating" (no time zone), so 9:00 means 9:00 wherever the phone is.
 """
 
@@ -56,6 +56,7 @@ def propose_reminders(items, today) -> list[dict]:
     Items without a date, or whose date is already past, get no reminder."""
     today = as_date(today)
     by_day: dict[date, list[str]] = {}
+    sources: dict[date, list[str]] = {}
     for item in items:
         if item.get("use_by") in (None, ""):
             continue
@@ -66,7 +67,11 @@ def propose_reminders(items, today) -> list[dict]:
         names = by_day.setdefault(day, [])
         if name not in names:
             names.append(name)
-    return [{"date": day, "names": names, "title": title_for(names)}
+        detail = f"{name} — {clean_text(item.get('source') or 'Storage reminder', 60)}"
+        details = sources.setdefault(day, [])
+        if detail not in details:
+            details.append(detail)
+    return [{"date": day, "names": names, "title": title_for(names), "sources": sources[day]}
             for day, names in sorted(by_day.items())]
 
 
@@ -109,11 +114,10 @@ def build_calendar(reminders, now: datetime | None = None, hour: int = REMINDER_
         names = [name for name in names if name]
         title = clean_text(reminder.get("title"), MAX_TITLE_CHARS) or title_for(names or ["food"])
         listed = ", ".join(names) or title
-        description = (f"Use by {day:%A, %B} {day.day}: {listed}.\n"
-                       "Dates are the short end of USDA FoodKeeper storage times. "
-                       "When in doubt, throw it out.")
-        alerts = [(timedelta(0), f"Use today: {listed}"),
-                  (timedelta(days=1), f"Use by tomorrow: {listed}")]
+        details = "\n".join(reminder.get("sources") or [])
+        description = f"Planned for {day:%A, %B} {day.day}: {listed}.\n{details}"
+        alerts = [(timedelta(0), f"Planned for today: {listed}"),
+                  (timedelta(days=1), f"Planned for tomorrow: {listed}")]
         if day - timedelta(days=SOON_DAYS) > stamp.date():       # skip alerts already past
             alerts.append((timedelta(days=SOON_DAYS), f"Use within {SOON_DAYS} days: {listed}"))
         digest = hashlib.sha1(f"{day}|{title}|{'|'.join(names)}".encode("utf-8")).hexdigest()[:16]
@@ -123,12 +127,11 @@ def build_calendar(reminders, now: datetime | None = None, hour: int = REMINDER_
             alerts))
         after = day + timedelta(days=1)
         cal.add_component(_event(
-            title_for(names or ["food"], "Past date, throw out")[:MAX_TITLE_CHARS],
-            f"These passed their use-by date on {day:%A, %B} {day.day}: {listed}.\n"
-            "If any are still in your fridge or pantry, throw them out. "
-            "When in doubt, throw it out.",
+            title_for(names or ["food"], "Review groceries")[:MAX_TITLE_CHARS],
+            f"Check anything left from yesterday’s plan. Follow package instructions "
+            f"and the storage guidance for each item.\n{details}",
             datetime.combine(after, time(hour)), f"{after:%Y%m%d}-out-{digest}@fridge-agent",
-            stamp, [(timedelta(0), f"Throw out: {listed}")]))
+            stamp, [(timedelta(0), f"Review remaining groceries: {listed}")]))
     return cal.to_ical()
 
 

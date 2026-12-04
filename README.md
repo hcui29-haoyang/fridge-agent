@@ -1,7 +1,7 @@
 # Fridge Agent (HODLHack)
 
 Photograph a grocery receipt. The agent says where to store each item and when to use it
-by (from USDA FoodKeeper data, never from AI memory), checks food recalls, and gives you a
+by (from USDA FoodKeeper data, never from AI memory) and gives you a
 calendar file of reminders once you approve them.
 
 - **Try it live:** https://fridge-agent-hodl.streamlit.app/
@@ -12,16 +12,20 @@ calendar file of reminders once you approve them.
 
 - Scan or upload a receipt, or try the interactive sample without an API key.
 - See which foods to use first, or browse by fridge, pantry, or freezer.
-- Correct a food match using the original receipt text. Saving an edit updates its use-by date.
+- Confirm ambiguous food forms before they enter a dated plan. Each date shows its source.
+- Get a dinner idea from the receipt or return to a saved pantry, use an item, and see the next suggestion.
+- In **My pantry**, add a receipt or enter groceries by hand. Each batch shows how many purchase
+  units remain. Open **Log use or waste** and enter the amount. Using half a carton deducts
+  0.5, and using the last of a batch removes it from the active list.
 - Review your reminders, then download and import the calendar file.
 
-All 164 offline tests pass. Phone camera capture and calendar alerts still need device testing.
+Run the offline checks with `python -m pytest`. Phone camera capture and calendar alerts need device testing.
 
 To start a branch from this version:
 
 ```sh
 git fetch origin
-git switch -c my-receipt-change origin/ux/updated-preview
+git switch -c my-receipt-change origin/main
 ```
 
 ## Set up
@@ -78,6 +82,10 @@ Use the `.venv` Python (`.venv\Scripts\python.exe` on Windows, `.venv/bin/python
 4. Optional saved pantries: create a free Supabase project, run `docs/supabase.sql` in its
    SQL Editor, and add `SUPABASE_URL` and the service_role key as `SUPABASE_KEY` to the
    secrets. Without them the app still makes plans and calendar files.
+   **Existing pantries:** run the updated `docs/supabase.sql` once before deploying this
+   version. It adds a remaining quantity, fields for scan identity and package dates,
+   and a unique index for retry-safe saves. Existing active items start at one unit each. Closed items start at zero.
+   Receipt edits made after a save affect the receipt plan. Saving again adds only new lines.
 
 ## Rules for everyone (and every coding agent)
 
@@ -106,7 +114,6 @@ Use the `.venv` Python (`.venv\Scripts\python.exe` on Windows, `.venv/bin/python
     food/foodkeeper.py      loads the USDA data (661 foods)
     food/matcher.py         receipt name -> USDA entry, or "not in USDA data"
     food/expiry.py          use-by date math ("today" is always an argument)
-    food/recalls.py         possible FDA recalls from openFDA (free, no key)
     food/calendar_file.py   proposes reminders; writes the .ics only after Approve
     scripts/check_parley.py live check of your Parley key and model (paid, tiny)
     scripts/try_receipt.py  run the agent on one receipt photo (paid)

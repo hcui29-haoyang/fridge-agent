@@ -112,6 +112,35 @@ def test_status_colors_by_how_soon():
     assert plan.status_for("2026-12-14", on) == "🟢 4 days"
 
 
+def test_opening_a_saved_milk_preserves_printed_date_including_old_rows():
+    _, rows = planned("whole milk")
+    milk = {"name": "milk", "usda_id": rows[0]["usda_id"], "place": "fridge",
+            "bought": "2026-12-01", "opened": False, "use_by": "2026-12-05"}
+    for item in (milk, dict(milk, scan_id="new", package_date="2026-12-05")):
+        changed = plan.pantry_change(item, date(2026, 12, 4), opened=True)
+        assert changed["opened_on"] == "2026-12-04"
+        assert changed["use_by"] == changed["package_date"] == "2026-12-05"
+        assert plan.date_source({**item, **changed}) == "Printed package date"
+
+
+def test_recalculating_an_open_receipt_keeps_the_original_opening_day():
+    _, rows = planned("orange juice")
+    opened = edit(rows, 0, opened=True)[0]
+    later = plan.recompute(opened, TODAY, date(2026, 12, 6))
+    assert opened["opened_on"] == later["opened_on"] == TODAY.isoformat()
+    assert opened["use_by"] == later["use_by"]
+
+
+def test_dinner_uses_only_current_identified_items_and_suggests_a_specific_pair():
+    item = {"name": "zucchini", "usda_id": 547, "use_by": TODAY.isoformat()}
+    items = [dict(item, status="used"), dict(item, review="form"),
+             dict(item, use_by=None), dict(item, use_by="2026-12-01"), item,
+             dict(item, name="potatoes", usda_id=297, use_by="2026-12-20")]
+    dinner = plan.dinner_items(items, TODAY)
+    assert [row["name"] for row in dinner] == ["zucchini", "potatoes"]
+    assert plan.dinner_idea(dinner) == "Make a vegetable soup with zucchini and potatoes."
+
+
 def test_summary_counts_the_cards():
     from datetime import date as _date
     rows = [{"item": "chicken", "use_by": "2026-12-08"}, {"item": "spinach", "use_by": "2026-12-11"},
@@ -129,4 +158,5 @@ def test_an_earlier_printed_date_replaces_the_usda_date_for_bananas():
     dated = edit(rows, 0, package_date=printed)[0]
     assert dated["use_by"] == "2026-12-04"
     assert dated["note"].endswith(plan.PRINTED_EARLIER)
+    assert plan.date_source(dated) == "Printed package date"
     assert edit(rows, 0, package_date=date(2027, 1, 1))[0]["use_by"] == usda

@@ -89,3 +89,13 @@ def test_scores_and_alternatives_are_well_formed():
     assert 0.0 < result["score"] <= 1.0
     assert result["alternatives"]
     assert all(alt["score"] <= result["score"] for alt in result["alternatives"])
+
+
+def test_risky_receipt_forms_depend_on_the_printed_evidence():
+    from food import foodkeeper, matcher
+    frozen = foodkeeper.get_product(315)
+    assert matcher.receipt_review("KABUCHA", foodkeeper.get_product(410)) == "identity"
+    assert matcher.receipt_review("BERRIES", frozen) == "berries"
+    assert matcher.receipt_review("FRZN BERRIES", frozen) is None
+    assert matcher.receipt_review("SLICED HAM", foodkeeper.get_product(90)) == "form"
+    assert matcher.receipt_review("STRAWBERRIES", foodkeeper.get_product(481)) is None

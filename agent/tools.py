@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import date
 
-from food import expiry, foodkeeper, matcher, recalls
+from food import expiry, foodkeeper, matcher
 
 NOT_IN_USDA = "not in USDA data"
 MAX_ITEMS = 60
@@ -30,9 +30,7 @@ class Context:
     lines: list                     # checked receipt lines from agent/reader.py
     pantry_id: str | None = None    # never a tool argument
     items: dict = field(default_factory=dict)       # line -> storage plan
-    recalls: dict = field(default_factory=dict)     # line -> possible recalls
     log: list = field(default_factory=list)         # every tool call, for the UI and the eval
-    http_get: object = None                         # tests swap in a fake openFDA
     receipt_flow: bool = False   # True while planning a new receipt: nothing is opened yet,
                                  # and places change only when the user asks
 
@@ -82,6 +80,12 @@ def note_for(product: dict, place: str, when) -> str:
 def plan_item(ctx: Context, line: int, name: str, product: dict | None, score,
               alternatives: list, place: str | None = None, opened: bool = False) -> dict:
     """One line's storage plan. Every time and date in it comes from USDA data and code."""
+    if ctx.receipt_flow:
+        printed = ctx.lines[line].get("raw", "")
+        review = (ctx.items.get(line) or {}).get("review") or matcher.receipt_review(printed, product)
+        if review:
+            return {"line": line, "name": printed or name, "usda_id": None, "usda_match": None,
+                    "use_by": None, "review": review, "note": "Ask the shopper to confirm the food and form."}
     if product is None:
         return {"line": line, "name": name, "usda_id": None, "usda_match": None,
                 "note": NOT_IN_USDA}
@@ -173,27 +177,6 @@ def compute_use_by(ctx: Context, args: dict) -> dict:
     return {"items": results}
 
 
-def check_recalls(ctx: Context, args: dict) -> dict:
-    items, skipped = [], []
-    for value in _entries(args, "lines", recalls.MAX_ITEMS):
-        try:
-            number = _line_number(ctx, value)
-        except ToolError as error:
-            skipped.append(str(error))
-            continue
-        line = ctx.lines[number]
-        name = (ctx.items.get(number) or {}).get("name") or line.get("name_guess", "")
-        if not line.get("is_food") or not name:
-            skipped.append(f"line {number}: not a readable food line")
-            continue
-        items.append({"line": number, "name": name, "brand": line.get("brand")})
-    result = recalls.check(items, ctx.today, get=ctx.http_get)
-    for key, found in result["results"].items():
-        ctx.recalls[int(key)] = found
-    result["errors"] = result["errors"] + skipped
-    return result
-
-
 def storage_times(ctx: Context, args: dict) -> dict:
     """USDA times for foods by name, for the chat. No dates: those need a purchase date."""
     results = []
@@ -215,7 +198,7 @@ def storage_times(ctx: Context, args: dict) -> dict:
 
 
 HANDLERS = {"lookup_storage": lookup_storage, "compute_use_by": compute_use_by,
-            "check_recalls": check_recalls, "storage_times": storage_times}
+            "storage_times": storage_times}
 CHAT_TOOLS = [
     {"type": "function", "name": "storage_times",
      "description": ("USDA FoodKeeper storage times for foods by name: pantry, fridge, freezer and "
@@ -252,13 +235,6 @@ TOOLS = [
                             "opened": {"type": "boolean"},
                             "usda_id": {"type": "integer",
                                         "description": "From this line's alternatives."}}}}}}},
-    {"type": "function", "name": "check_recalls",
-     "description": ("Check ongoing FDA recalls from the last 12 months for receipt food lines. "
-                     "Results are possible matches only. Meat, poultry and egg products are not "
-                     "covered."),
-     "parameters": {"type": "object", "additionalProperties": False, "required": ["lines"],
-                    "properties": {"lines": {"type": "array", "maxItems": recalls.MAX_ITEMS,
-                                             "items": _LINE}}}},
 ]
 
 
