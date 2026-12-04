@@ -13,6 +13,7 @@ from agent import tools
 from food import calendar_file, expiry, foodkeeper, matcher
 from web.receipt_rows import editable_row
 
+PRINTED_EARLIER = " The printed package date is earlier, so it is used."
 EDITABLE = ("remind", "item", "place", "opened", "package_date")
 COLUMNS = ("remind", "item", "status", "use_by", "place", "opened", "package_date",
            "usda_match", "note", "recall")
@@ -72,6 +73,9 @@ def recompute(row: dict, bought: date, today: date) -> dict:
     note = tools.note_for(product, place, when) if place else "USDA gives no storage place."
     if when is None and place and expiry.goes_by_package(product, place):
         note += NO_DATE
+    printed = as_date(row.get("package_date"))
+    if when and printed and when == printed and not expiry.goes_by_package(product, place):
+        note += PRINTED_EARLIER
     row.update(usda_match=product["label"], place=place, use_by=when.isoformat() if when else None,
                days_left=expiry.days_left(when, today) if when else None, note=note,
                tips=(product["tips"].get(place, "") if place else "")[:200])

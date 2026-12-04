@@ -103,6 +103,33 @@ def test_start_over_clears_the_plan_and_the_chat():
     assert page.button(key="read").disabled
 
 
+def test_scanning_another_receipt_keeps_the_last_one_under_earlier_receipts():
+    # KLCJ finding: "Scan another receipt" threw the plan away with no way back.
+    result = planned_result()
+    page = app(result).run()
+    page.button(key="approve").click().run()
+    approved = page.session_state["ics"]
+    page.button(key="start_over").click().run()
+    assert not page.exception
+    assert "result" not in page.session_state
+    reopen = page.button(key="earlier-0")
+    assert "Corner Market" in reopen.label and "2 foods" in reopen.label
+    reopen.click().run()
+    assert not page.exception
+    assert page.session_state["result"] is result
+    assert page.session_state["ics"] == approved
+    assert page.session_state["earlier"] == []
+
+
+def test_the_sample_is_not_kept_under_earlier_receipts():
+    page = app().run()
+    page.button(key="sample").click().run()
+    page.button(key="start_over").click().run()
+    assert not page.exception
+    assert "earlier" not in page.session_state or page.session_state["earlier"] == []
+    assert not any(button.key == "earlier-0" for button in page.button)
+
+
 def test_the_agent_panel_lists_each_tool_call():
     result = planned_result()
     steps = plan.agent_steps(result)

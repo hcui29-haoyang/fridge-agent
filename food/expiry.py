@@ -130,10 +130,12 @@ def use_by(product: dict, bought: date, place: str | None = None,
 
     None when USDA gives no time for that place, or says it keeps indefinitely.
     opened=True without opened_on means it was opened on the purchase date.
-    package_date is the date printed on the package, used only where the package is the
-    guide (see goes_by_package: milk, sour cream, soda); without it those foods get no
-    date, so no reminder. An opened item never gets a later date than the same item
-    unopened."""
+    package_date is the date printed on the package. Where the package is the guide (see
+    goes_by_package: milk, sour cream, soda) it is the date; without it those foods get no
+    date, so no reminder. Elsewhere it can only make the date earlier, never later: in the
+    fridge or pantry the earlier of USDA's date and the printed one wins. Not in the
+    freezer, where freezing stops the printed clock. An opened item never gets a later
+    date than the same item unopened."""
     place = place or default_place(product)
     if place is None:
         return None
@@ -143,6 +145,8 @@ def use_by(product: dict, bought: date, place: str | None = None,
     unopened = _date_from(product.get(place), bought)
     if unopened is None and package_date and goes_by_package(product, place):
         unopened = _as_date(package_date)
+    elif unopened is not None and package_date and place != "freezer":
+        unopened = min(unopened, _as_date(package_date))
     if not opened:
         return unopened
 

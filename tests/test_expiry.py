@@ -125,6 +125,25 @@ def test_package_date_foods_use_the_printed_date_or_get_no_reminder():
     assert expiry.use_by(CHICKEN, DEC_2, package_date=date(2027, 1, 1)) == date(2026, 12, 3)
 
 
+def test_an_earlier_printed_date_wins_over_the_usda_time():
+    # KLCJ finding: bananas with a USDA fridge time ignored the date typed from the label.
+    bananas = {"name": "Bananas", "fridge": {"min": 3, "max": 3, "unit": "days"}}
+    printed = date(2026, 12, 4)
+    assert expiry.use_by(bananas, DEC_2) == date(2026, 12, 5)
+    assert expiry.use_by(bananas, DEC_2, package_date=printed) == printed
+    assert expiry.use_by(MILK, DEC_2, package_date=printed) == printed       # USDA says Dec 9
+    assert expiry.use_by(MILK, DEC_2, opened=True, package_date=printed) == printed
+
+
+def test_a_later_printed_date_never_extends_the_usda_time():
+    assert expiry.use_by(MILK, DEC_2, package_date=date(2027, 1, 1)) == date(2026, 12, 9)
+
+
+def test_the_printed_date_does_not_cut_freezer_time():
+    assert (expiry.use_by(CHICKEN, DEC_2, place="freezer", package_date=date(2026, 12, 3))
+            == expiry.use_by(CHICKEN, DEC_2, place="freezer"))
+
+
 def test_a_reversed_range_still_uses_the_smaller_number():
     assert expiry.use_by({"fridge": {"min": 5, "max": 3, "unit": "days"}}, DEC_2) == date(2026, 12, 5)
 

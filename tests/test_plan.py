@@ -118,3 +118,15 @@ def test_summary_counts_the_cards():
             {"item": "cheese", "use_by": "2026-12-30"}, {"item": "milk", "use_by": None}]
     assert plan.summary(rows, _date(2026, 12, 10)) == {"foods": 4, "soon": 1, "past": 1,
                                                        "no_date": 1}
+
+
+def test_an_earlier_printed_date_replaces_the_usda_date_for_bananas():
+    # KLCJ finding: the date typed from the banana label was ignored.
+    _, rows = planned("bananas")
+    usda = rows[0]["use_by"]
+    printed = date(2026, 12, 4)
+    assert usda > printed.isoformat()
+    dated = edit(rows, 0, package_date=printed)[0]
+    assert dated["use_by"] == "2026-12-04"
+    assert dated["note"].endswith(plan.PRINTED_EARLIER)
+    assert edit(rows, 0, package_date=date(2027, 1, 1))[0]["use_by"] == usda

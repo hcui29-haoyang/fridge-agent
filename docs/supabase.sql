@@ -30,3 +30,9 @@ create index if not exists items_by_pantry on items (pantry_id, status, use_by);
 -- Only the service_role key, used by the app's server, can read and write.
 alter table pantries enable row level security;
 alter table items enable row level security;
+
+-- Newer Supabase projects do not grant table access to the API roles by default.
+-- Give it to service_role only (the app's server key); anon and authenticated get nothing.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.pantries, public.items to service_role;
+grant usage, select on all sequences in schema public to service_role;

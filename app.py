@@ -97,8 +97,54 @@ def show_result(result, bought: date, now: date, sample_from: date | None) -> No
         st.session_state.pop(key, None)
 
 
+EARLIER_MAX = 5
+
+
+def remember_receipt() -> None:
+    """Keep the plan on screen in this browser session's "Earlier receipts" list, so
+    scanning another receipt does not throw it away. The sample is not kept: its button
+    brings it back. Closing or refreshing the page still clears the list; Save to my
+    pantry is the lasting copy."""
+    result = st.session_state.get("result")
+    if result is None or st.session_state.get("sample_from"):
+        return
+    earlier = [entry for entry in st.session_state.get("earlier", [])
+               if entry["result"] is not result]
+    earlier.insert(0, {"result": result, "bought": st.session_state.get("bought"),
+                       "rows": st.session_state.get("rows", []),
+                       "ics": st.session_state.get("ics")})
+    st.session_state.earlier = earlier[:EARLIER_MAX]
+
+
+def reopen_receipt(index: int) -> None:
+    entry = st.session_state.earlier.pop(index)
+    for key in ("edit_version", "test_ics", "check_day", "raw_log", "sample_from", "ics"):
+        st.session_state.pop(key, None)
+    st.session_state.result = entry["result"]
+    st.session_state.bought = entry["bought"]
+    st.session_state.rows = entry["rows"]
+    if entry.get("ics"):
+        st.session_state.ics = entry["ics"]
+    st.rerun()
+
+
+def show_earlier() -> None:
+    earlier = st.session_state.get("earlier") or []
+    if not earlier:
+        return
+    st.subheader("Earlier receipts")
+    for index, entry in enumerate(earlier):
+        store = md(entry["result"].store) if entry["result"].store else "Receipt"
+        foods = sum(row.get("usda_id") is not None for row in entry["rows"])
+        label = f"{store} · bought {day(entry['bought'])} · {foods} foods"
+        if st.button(label, key=f"earlier-{index}", icon=":material/history:"):
+            reopen_receipt(index)
+
+
 def start_over() -> None:
-    """Clear the photo, the plan, the reminders and the chat (the pantry link stays)."""
+    """Clear the photo, the plan, the reminders and the chat (the pantry link stays).
+    The plan itself moves to "Earlier receipts" first."""
+    remember_receipt()
     for key in ("result", "bought", "rows", "ics", "edit_version", "test_ics", "check_day", "chat",
                 "raw_log", "sample_from"):
         st.session_state.pop(key, None)
@@ -409,7 +455,9 @@ def show_plan(result) -> None:
         if not found:
             show_recalls(result)
     show_agent_steps(result)
-    if st.button("Scan another receipt", key="start_over", icon=":material/restart_alt:"):
+    if st.button("Scan another receipt", key="start_over", icon=":material/restart_alt:",
+                 help="This plan stays under Earlier receipts until you close or refresh "
+                      "the page. Save to my pantry keeps the foods for good."):
         start_over()
 
 
@@ -542,6 +590,7 @@ def show_upload() -> None:
                 now = today()
                 show_result(recorded, now, now, sample_from=recorded_on)
                 st.rerun()
+    show_earlier()
     if (photo is not None or st.session_state.get("chat")) and st.button(
             "Start over", key="start_over"):
         start_over()
