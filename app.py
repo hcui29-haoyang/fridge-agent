@@ -579,40 +579,58 @@ def log_usage(store, pantry_id, item, reason, amount_key=None):
         st.session_state.inventory_notice = ("error", str(error))
 
 
-def show_pantry_item(store, pantry_id: str, item: dict, now: date) -> None:
+def pantry_when(item: dict, now: date) -> str:
+    """The date at the right of a pantry row, colored like the receipt list."""
     when = plan.as_date(item.get("use_by"))
     if when is None:
-        status = "no date"
-    else:
-        left = (when - now).days
-        status = f"{plan.date_source(item)} · {day(when)} " + ("(today)" if left == 0 else f"({plan.days_text(left)})"
-                                           if left > 0 else "(past its date)")
+        return ":gray[No date]"
+    left = (when - now).days
+    if left < 0:
+        return f":red[Past date · {day(when)}]"
+    text = {0: "Today", 1: "Tomorrow"}.get(left, day(when))
+    return f":orange[**{text}**]" if left <= calendar_file.SOON_DAYS else text
+
+
+def show_pantry_item(store, pantry_id: str, item: dict, now: date) -> None:
+    """One row per food: name and amount, the date, and a ⋯ menu with the details and
+    the actions (log use or waste, opened, freeze)."""
     key = item["id"]
     available = float(item["quantity"])
-    st.markdown(f"**{md(item['name'])}** · {available:g} left")
-    bought = plan.as_date(item.get("bought"))
-    location = item.get("place") or "no place"
-    batch = f" · bought {day(bought)}" if bought else ""
-    st.caption(f"{location.capitalize()}{batch} · {status}")
-    usage, opened, frozen = st.columns(3)
-    with usage.popover("Log use or waste"):
+    with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
+        st.markdown(f"**{md(item['name'])}** · {available:g} left", width="stretch")
+        st.markdown(pantry_when(item, now), width="content")
+        menu = st.popover("", icon=":material/more_horiz:", type="tertiary",
+                          help="Details and actions")
+    with menu:
+        bought = plan.as_date(item.get("bought"))
+        facts = [(item.get("place") or "no place").capitalize()]
+        if bought:
+            facts.append(f"bought {day(bought)}")
+        if item.get("use_by"):
+            facts.append(plan.date_source(item))
+        st.caption(" · ".join(facts))
         amount_key = f"amount-{key}-{available}"
         with st.form(f"usage-{key}-{available}"):
-            st.number_input("Amount in purchase units", min_value=0.01, max_value=available,
-                            value=min(1.0, available), step=0.25, key=amount_key)
-            st.form_submit_button("Log used", on_click=log_usage,
-                                  args=(store, pantry_id, item, "used", amount_key))
-            st.form_submit_button("Log thrown out", on_click=log_usage,
-                                  args=(store, pantry_id, item, "thrown", amount_key))
-    try:
-        if opened.button("Opened", key=f"opened-{key}", disabled=bool(item.get("opened"))):
-            store.update(pantry_id, key, plan.pantry_change(item, now, opened=True))
-            st.rerun()
-        if frozen.button("Freeze", key=f"freeze-{key}", disabled=item.get("place") == "freezer"):
-            store.update(pantry_id, key, plan.pantry_change(item, now, place="freezer"))
-            st.rerun()
-    except pantry_store.PantryError as error:
-        st.error(str(error))
+            st.number_input("Amount", min_value=0.01, max_value=available,
+                            value=min(1.0, available), step=0.25, key=amount_key,
+                            help="In purchase units: 0.5 is half a package.")
+            with st.container(horizontal=True):
+                st.form_submit_button("Log used", on_click=log_usage,
+                                      args=(store, pantry_id, item, "used", amount_key))
+                st.form_submit_button("Log thrown out", on_click=log_usage,
+                                      args=(store, pantry_id, item, "thrown", amount_key))
+        try:
+            with st.container(horizontal=True):
+                if st.button("Opened", key=f"opened-{key}", disabled=bool(item.get("opened")),
+                             help="Opening can shorten the date."):
+                    store.update(pantry_id, key, plan.pantry_change(item, now, opened=True))
+                    st.rerun()
+                if st.button("Freeze", key=f"freeze-{key}",
+                             disabled=item.get("place") == "freezer"):
+                    store.update(pantry_id, key, plan.pantry_change(item, now, place="freezer"))
+                    st.rerun()
+        except pantry_store.PantryError as error:
+            st.error(str(error))
 
 
 def show_dinner(items, now, store=None, pantry_id=None) -> None:
@@ -624,12 +642,14 @@ def show_dinner(items, now, store=None, pantry_id=None) -> None:
     first = dinner[0]
     name = first.get("name") or first["item"]
     st.write(md(plan.dinner_idea(dinner)))
-    st.caption(f"{plan.date_source(first)} · {day(plan.as_date(first['use_by']))}")
-    if store is not None:
-        portion = min(float(first["quantity"]), 1.0)
-        st.button(f"Log {portion:g} used · {md(name)}", key=f"dinner-used-{first['id']}-{first['quantity']}",
-                  on_click=log_usage, args=(store, pantry_id, first, "used"))
-    if st.button("Get a meal idea", key="pantry-idea" if store else "receipt-idea"):
+    with st.container(horizontal=True):
+        if store is not None:
+            portion = min(float(first["quantity"]), 1.0)
+            st.button(f"Log {portion:g} used · {md(name)}",
+                      key=f"dinner-used-{first['id']}-{first['quantity']}",
+                      on_click=log_usage, args=(store, pantry_id, first, "used"))
+        asked = st.button("Get a meal idea", key="pantry-idea" if store else "receipt-idea")
+    if asked:
         question = f"Suggest a dish using {name} first and other listed ingredients if suitable."
         suggestion = ask_food(question, dinner, [], now)
         if suggestion:
@@ -647,30 +667,46 @@ def show_pantry() -> list | None:
         (st.success if level == "success" else st.error)(md(message))
     try:
         store = pantry_store.Pantry()
-        show_manual_add(store)
         pantry_id = current_pantry_id()
-        if not pantry_id:
-            st.info("Add groceries here or save a receipt to start your pantry. Bookmark its private link.")
-            return
-        items = store.items(pantry_id)
+        items = store.items(pantry_id) if pantry_id else None
     except pantry_store.PantryError as error:
         st.error(str(error))
+        return
+    if items is None:
+        st.info("Add groceries below or save a receipt to start your pantry. Bookmark its private link.")
+        show_manual_add(store)
         return
     if any("quantity" not in item for item in items):
         st.error("Pantry quantities need a database update. Run docs/supabase.sql in Supabase.")
         return
     if not items:
         st.info("No groceries on hand.")
+        show_manual_add(store)
         return []
     show_dinner(items, now, store, pantry_id)
-    st.subheader("This morning")
-    show_check(items, now)
-    st.subheader("Everything in your pantry")
-    st.markdown("Quantities are in purchase units. Log 0.5 for half a package. Opening or freezing an item "
-                "updates its date.")
-    for item in items:
-        show_pantry_item(store, pantry_id, item, now)
+    show_pantry_list(store, pantry_id, items, now)
+    show_manual_add(store)
     return items
+
+
+def show_pantry_list(store, pantry_id: str, items: list, now: date) -> None:
+    st.subheader("Your pantry")
+    dates = [plan.as_date(item.get("use_by")) for item in items]
+    soon = sum(when is not None and 0 <= (when - now).days <= calendar_file.SOON_DAYS
+               for when in dates)
+    past = sum(when is not None and when < now for when in dates)
+    counts = [f"{soon} to eat within {calendar_file.SOON_DAYS} days"] + (
+        [f"{past} past date"] if past else [])
+    st.caption(" · ".join(counts))
+    places = {"all": "All"} | {place: place.capitalize() for place in expiry.PLACES
+                               if any(item.get("place") == place for item in items)}
+    shown = st.pills("Where", list(places), default="all", required=True,
+                     format_func=places.get, key="pantry_place", label_visibility="collapsed")
+    chosen = [item for item in items if shown == "all" or item.get("place") == shown]
+    chosen.sort(key=lambda item: (item.get("use_by") is None, item.get("use_by") or ""))
+    with st.container(border=True):
+        for item in chosen:
+            show_pantry_item(store, pantry_id, item, now)
 
 
 # --------------------------------------------------------------------------- ask
