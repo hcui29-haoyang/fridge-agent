@@ -22,7 +22,7 @@ from agent import llm, reader, tools
 from agent.run import run_agent
 from food import calendar_file, expiry, foodkeeper, recalls
 from storage import pantry as pantry_store
-from web import budget, kitchen, plan, sample
+from web import budget, fridge_view, kitchen, plan, sample
 from web.receipt_rows import editable_row
 
 MAX_UPLOAD_MB = 10
@@ -210,17 +210,11 @@ def show_priorities(now: date) -> None:
         st.subheader("Past the use-by date")
         food_list(past, "past")
     st.subheader("Your groceries")
-    counts = {place: sum(row["place"] == place for row in rows)
-              for place in ("fridge", "pantry", "freezer")}
-    labels = {"priority": "Eat first", **{
-        place: f"{plan.PLACE_LABELS[place].title()} · {count}"
-        for place, count in counts.items()}}
-    if any(row["place"] is None for row in rows):
-        labels["unassigned"] = "Unassigned"
+    labels = {"priority": "Eat first", "fridge": "Fridge view"}
     view = st.pills("Browse foods", list(labels), default="priority", required=True,
                     format_func=labels.get, key="food_view", label_visibility="collapsed")
-    if view != "priority":
-        kitchen.show_shelf(rows, view, now)
+    if view == "fridge":
+        show_fridge(now)
     elif upcoming:
         first_day = upcoming[0]["use_by"]
         food_list(soon or [row for row in upcoming if row["use_by"] == first_day],
@@ -266,6 +260,15 @@ def show_summary(now: date) -> None:
     no_date.metric("No date yet", counts["no_date"], border=True,
                    help="Foods dated by the package (add the printed date), "
                         "foods that keep indefinitely, and foods not in USDA data.")
+
+
+def show_fridge(now: date) -> None:
+    """Every planned food as a tile on its shelf (a picture of the plan)."""
+    soon_only = st.toggle("Show only what to eat soon", key="fridge_soon_only",
+                          help="Foods that are red, orange or past their date.")
+    st.html(fridge_view.fridge_html(st.session_state.rows, now, soon_only))
+    st.caption("Hover over a tile for its USDA entry. Fix a name or a storage place under "
+               "‘Review or correct a receipt item’ and the tiles move.")
 
 
 def show_agent_steps(result) -> None:
