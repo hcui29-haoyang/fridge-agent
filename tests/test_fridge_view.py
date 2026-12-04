@@ -77,3 +77,8 @@ def test_no_usda_food_is_left_with_the_plate_when_its_category_is_known():
     plates = [p["name"] for p in foodkeeper.load_products()
               if fridge_view.food_emoji(p["name"], category=p["category"]) == "🍽️"]
     assert plates == []
+
+
+def test_coffee_is_a_cup_not_a_pea_pod():
+    assert fridge_view.food_emoji("coffee", "Coffee, whole beans") == "☕"
+    assert fridge_view.food_emoji("green beans") == "🫛"

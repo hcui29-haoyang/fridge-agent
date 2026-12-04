@@ -107,12 +107,13 @@ def pair_lines(labels: list, rows: list) -> dict:
 
 def usda_window(product: dict, place: str, bought: date):
     """USDA's allowed use-by window: (earliest, latest), "no date" when USDA goes by the
-    package or gives no time, or None if USDA has nothing for this place."""
+    package or gives no time, or None if USDA has nothing for this place. A time USDA
+    states only in its tip ("until ripe, then 7 days") gives a window like any other."""
     storage = product.get(place) or {}
-    if expiry.goes_by_package(product, place) or any(
-            storage.get(flag) for flag in ("indefinite", "when_ripe")):
-        return "no date"
     numbers = [n for n in (storage.get("min"), storage.get("max")) if n is not None]
+    if not numbers and (expiry.goes_by_package(product, place) or any(
+            storage.get(flag) for flag in ("indefinite", "when_ripe"))):
+        return "no date"
     if not numbers:
         return None
     unit = storage["unit"]

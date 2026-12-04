@@ -244,7 +244,12 @@ def date_source(item: dict) -> str:
         return "Package use-by date"
     if "name" in item and not item.get("scan_id") and not printed and item.get("opened"):
         return "Saved planning date"
-    return "USDA freezer quality guide" if item.get("place") == "freezer" else "USDA storage guide"
+    if item.get("place") == "freezer":
+        return "USDA freezer quality guide"
+    product = foodkeeper.get_product(item["usda_id"]) if item.get("usda_id") is not None else None
+    if product and (product.get(item.get("place")) or {}).get("tip"):
+        return "USDA storage tip"            # a time USDA states only in its tip (tomatoes)
+    return "USDA storage guide"
 
 
 def pantry_change(item: dict, today: date, *, opened: bool = False,

@@ -16,6 +16,9 @@ or one of USDA's words instead of a time (none of them gives a date):
     {"package_date": True}      use by the date printed on the package
     {"when_ripe": True}         keep it here until ripe
     {"not_recommended": True}   do not store it here
+A Range may also hold a time USDA states only in its tip, with the sentence under "tip"
+(food/foodkeeper.py): {"when_ripe": True, "min": 7, "max": 7, "unit": "days",
+"tip": "Until Ripe, then 7 days."}. It gives a date like any other time.
 
 Safety rule: always use the short end of USDA's range, and never round up.
 Months and years use calendar arithmetic (Dec 2 + 1 month = Jan 2), the way a person
@@ -166,12 +169,20 @@ def days_left(use_by_date: date, today: date) -> int:
 
 
 def range_text(storage: dict | None) -> str:
-    """USDA's guidance for display: "1-2 days", "1 week", "until ripe", "no USDA time"."""
+    """USDA's guidance for display: "1-2 days", "1 week", "until ripe", "no USDA time",
+    or for a time from USDA's tip "until ripe, then 7 days"."""
+    if storage and storage.get("tip"):
+        numbers = _numbers_text(storage)
+        return f"until ripe, then {numbers}" if storage.get("when_ripe") else numbers
     for flag, words in WORDS.items():
         if storage and storage.get(flag):
             return words
     if not has_time(storage):
         return "no USDA time"
+    return _numbers_text(storage)
+
+
+def _numbers_text(storage: dict) -> str:
     low, high, unit = storage.get("min"), storage.get("max"), storage.get("unit", "days")
     if low is not None and high is not None and low != high:
         return f"{low:g}-{high:g} {unit}"

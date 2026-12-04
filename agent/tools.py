@@ -62,10 +62,12 @@ TIME_KEYS = ("pantry", "fridge", "freezer", "pantry_opened", "fridge_opened")
 
 
 def note_for(product: dict, place: str, when) -> str:
-    """Why an item has no date, in words the table and the agent share."""
-    if when is not None:
-        return ""
+    """Why an item has no date, or where a date from USDA's tip text came from, in words
+    the table and the agent share."""
     storage = product.get(place) or {}
+    if when is not None:
+        return (f"From USDA's tip: “{storage['tip']}” Counted from the purchase date."
+                if storage.get("tip") else "")
     if expiry.goes_by_package(product, place):
         after = product.get(f"{place}_opened")
         once = f" Once opened: {expiry.range_text(after)}." if expiry.has_time(after) else ""
@@ -73,7 +75,9 @@ def note_for(product: dict, place: str, when) -> str:
     if storage.get("indefinite"):
         return "Keeps indefinitely; no reminder needed."
     if storage.get("when_ripe"):
-        return "Keep it here until ripe; the fridge time applies once ripe."
+        if place != "fridge" and expiry.has_time(product.get("fridge")):
+            return "Keep it here until ripe; the fridge time applies once ripe."
+        return "Keep it here until ripe; USDA gives no time after that."
     return "USDA gives no time for this place."
 
 

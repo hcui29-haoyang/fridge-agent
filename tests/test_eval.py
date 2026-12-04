@@ -82,3 +82,11 @@ def test_a_date_later_than_usda_allows_is_unsafe():
     summary = run_eval.summarize([result])
     assert summary["unsafe"] == 1 and summary["passed"] == 0
     assert "Unsafe advice" in run_eval.report(summary)
+
+
+def test_usda_window_counts_a_time_from_usdas_tip():
+    from food import foodkeeper
+    by_label = {p["label"]: p for p in foodkeeper.load_products()}
+    assert (run_eval.usda_window(by_label["Tomatoes"], "pantry", BOUGHT)
+            == (date(2026, 12, 8), date(2026, 12, 8)))
+    assert run_eval.usda_window(by_label["Bananas"], "pantry", BOUGHT) == "no date"

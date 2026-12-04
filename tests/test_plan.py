@@ -172,3 +172,11 @@ def test_far_dates_show_the_year_so_they_never_look_like_this_week():
 
 def test_one_day_is_singular():
     assert plan.days_text(1) == "1 day" and plan.days_text(3) == "3 days"
+
+
+def test_a_date_from_usdas_tip_is_labelled_and_explained():
+    _, rows = planned("tomatoes")
+    tomatoes = rows[0]
+    assert tomatoes["place"] == "pantry" and tomatoes["use_by"] == "2026-12-10"  # TODAY + 7 days
+    assert plan.date_source(tomatoes) == "USDA storage tip"
+    assert tomatoes["note"].startswith("From USDA's tip:")

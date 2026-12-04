@@ -164,3 +164,15 @@ def test_usda_tips_pick_the_default_place():
     assert expiry.default_place(by_label["Taro"]) == "pantry"         # "Refrigeration not recommended"
     assert expiry.default_place(by_label["Broccoli and broccoli raab (rapini)"]) == "fridge"
     assert expiry.storage_places(by_label["Potatoes"])[-1] == "freezer"
+
+
+def test_tomatoes_get_a_date_from_usdas_tip_counted_from_purchase():
+    from food import foodkeeper
+    tomatoes = next(p for p in foodkeeper.load_products() if p["label"] == "Tomatoes")
+    assert expiry.default_place(tomatoes) == "pantry"               # never the freezer
+    assert expiry.use_by(tomatoes, date(2026, 12, 4)) == date(2026, 12, 11)
+    assert expiry.range_text(tomatoes["pantry"]) == "until ripe, then 7 days"
+    peaches = {"pantry": {"when_ripe": True, "min": 1, "max": 2, "unit": "days",
+                          "tip": "Until Ripe, then 1-2 days."}}
+    assert expiry.use_by(peaches, date(2026, 12, 4), "pantry") == date(2026, 12, 5)  # short end
+    assert expiry.range_text({"min": 1, "max": 2, "unit": "days", "tip": "..."}) == "1-2 days"

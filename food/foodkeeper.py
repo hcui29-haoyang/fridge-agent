@@ -16,16 +16,22 @@ USDA's words: {"indefinite": True}, {"package_date": True}, {"when_ripe": True},
 USDA labels some times "from date of purchase" (DOP_ columns) and leaves others
 unlabelled; both say how long the food keeps once stored. If a food has both for the
 same place, the shorter one is kept, and "not recommended" beats any time.
+
+Where USDA's columns give no time for a place but its tip for that place states one
+("Until Ripe, then 7 days."), that time is used, with the sentence kept under "tip" so
+the plan can quote it: {"when_ripe": True, "min": 7, "max": 7, "unit": "days",
+"tip": "Until Ripe, then 7 days."}. No number in USDA's text means no time.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
-from food.expiry import add_time
+from food.expiry import add_time, has_time
 
 DATA_FILE = Path(__file__).resolve().parents[1] / "data" / "foodkeeper.json"
 
@@ -47,6 +53,13 @@ COLUMNS = {
 TIPS = {"pantry": ("Pantry_tips", "DOP_Pantry_tips"),
         "fridge": ("Refrigerate_tips", "DOP_Refrigerate_tips"),
         "freezer": ("Freeze_Tips", "DOP_Freeze_Tips")}
+
+TIP_TIME = re.compile(r"(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*"
+                      r"(hours?|days?|weeks?|months?|years?)\b", re.IGNORECASE)
+# A tip sentence about another state of the food starts its clock somewhere else, so its
+# time is not this place's: once opened, prepared or thawed, from the package date, or
+# for best quality ("Sugar never spoils, but for best quality use within 2 years of opening").
+TIP_SKIP = ("open", "prepar", "thaw", "reconstitut", "package", "quality")
 
 
 def _records(sheet: dict) -> list[dict]:
@@ -105,6 +118,38 @@ def _safer(first: dict | None, second: dict | None) -> dict | None:
     return first if first_end <= second_end else second
 
 
+def _time_from_tip(tip) -> dict | None:
+    """The first time a USDA tip states for its own place, as a Range with the sentence
+    it came from, or None when no sentence states one."""
+    for sentence in re.split(r"(?<=[.!?])\s+", str(tip or "")):
+        if any(word in sentence.lower() for word in TIP_SKIP):
+            continue
+        found = TIP_TIME.search(sentence)
+        if found:
+            low = _number(float(found.group(1)))
+            high = _number(float(found.group(2))) if found.group(2) else low
+            return {"min": low, "max": high, "unit": UNITS[found.group(3).lower()],
+                    "tip": sentence.strip()}
+    return None
+
+
+def _add_tip_time(product: dict, place: str) -> None:
+    """Use the tip's time where USDA's columns give none for this place: "until ripe"
+    (tomatoes) or nothing at all (butter on the counter). USDA's other words stand:
+    "indefinitely", "use the package date" and "not recommended"; so does a place with only
+    an after-opening time, where the package date is the guide (carton orange juice)."""
+    storage = product[place]
+    if storage and (storage.get("min") is not None or storage.get("max") is not None):
+        return
+    if storage and not storage.get("when_ripe"):
+        return
+    if storage is None and has_time(product.get(f"{place}_opened")):
+        return
+    found = _time_from_tip(product["tips"].get(place))
+    if found:
+        product[place] = {**(storage or {}), **found}
+
+
 def _keywords(text) -> list[str]:
     words = []
     for word in str(text or "").split(","):
@@ -139,6 +184,8 @@ def _load(path: str) -> tuple[tuple, tuple]:
             place: " ".join([str(record.get(column) or "").strip() for column in columns
                              if str(record.get(column) or "").strip()] + notes[place])
             for place, columns in TIPS.items()}
+        for place in TIPS:
+            _add_tip_time(product, place)
         products.append(product)
     return tuple(products), tuple(problems)
 

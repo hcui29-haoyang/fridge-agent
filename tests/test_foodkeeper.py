@@ -84,3 +84,17 @@ def test_keywords_are_lowercase_and_unique():
     assert bread["keywords"][0] == "commercial bread products"
     assert "bread" in bread["keywords"]
     assert len(bread["keywords"]) == len(set(bread["keywords"]))
+
+
+def test_a_time_usda_states_only_in_its_tip_is_used_and_quoted():
+    by_label = {p["label"]: p for p in foodkeeper.load_products()}
+    assert by_label["Tomatoes"]["pantry"] == {"when_ripe": True, "min": 7, "max": 7,
+                                              "unit": "days", "tip": "Until Ripe, then 7 days."}
+    assert (by_label["Butter"]["pantry"]["min"], by_label["Butter"]["pantry"]["max"]) == (1, 2)
+    # USDA's own words stand: sugar never spoils (its "2 years" is quality after opening),
+    # carton juice goes by the package date, and the prepared drink's week is not the
+    # frozen concentrate's, which stays in the freezer.
+    assert by_label["Sugar, granulated"]["pantry"] == {"indefinite": True}
+    assert by_label["Orange juice, commercially packaged carton"]["fridge"] is None
+    concentrate = by_label["Orange juice, commercially frozen concentrate"]
+    assert concentrate["fridge"] is None and expiry.default_place(concentrate) == "freezer"

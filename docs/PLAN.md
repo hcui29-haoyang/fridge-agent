@@ -17,7 +17,7 @@ value, tools, robustness under red-teaming, and our red-team report on another t
 |---|---|
 | Agent | One loop (Lecture 3 pattern): send messages and tools, run the tools asked for, repeat. Limits: 8 steps, 90 seconds, $0.50 per run. |
 | Model | `claude-sonnet-5-5` through MIT Parley's Chat Completions API; `gpt-5.4-mini` works as a fallback. |
-| Storage times | Only from USDA FoodKeeper data, short end of each range. No match means "not in USDA data". |
+| Storage times | Only from USDA FoodKeeper data, short end of each range. No match means "not in USDA data". Where USDA's columns give no time for a place but its tip states one ("Until Ripe, then 7 days" for tomatoes), that time is used, counted from purchase, and the note quotes the tip. No number in USDA's text means no date. |
 | Reminders | A calendar (.ics) file, built only after the user clicks Approve. |
 | Pantry | Supabase; each pantry has a long random link, no login. Optional: off until its keys are set. |
 | Website | Python + Streamlit on Streamlit Community Cloud. |

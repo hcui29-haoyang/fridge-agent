@@ -116,3 +116,15 @@ def test_long_lists_and_names_are_capped():
     out = call(ctx, "lookup_storage", {"items": [{"line": 0, "name": "x" * 500}] * 100})
     assert len(out["items"]) == tools.MAX_ITEMS
     assert len(out["items"][0]["name"]) <= tools.MAX_NAME
+
+
+def test_notes_quote_usdas_tip_and_mention_a_fridge_time_only_if_there_is_one():
+    from food import expiry, foodkeeper
+    tomatoes = next(p for p in foodkeeper.load_products() if p["label"] == "Tomatoes")
+    assert (tools.note_for(tomatoes, "pantry", expiry.use_by(tomatoes, DEC_2))
+            == "From USDA's tip: “Until Ripe, then 7 days.” Counted from the purchase date.")
+    ripe_fruit = {"pantry": {"when_ripe": True}, "fridge": {"min": 3, "max": 3, "unit": "days"}}
+    assert "fridge time applies" in tools.note_for(ripe_fruit, "pantry", None)
+    ripe_only = {"pantry": {"when_ripe": True}, "fridge": None}
+    assert (tools.note_for(ripe_only, "pantry", None)
+            == "Keep it here until ripe; USDA gives no time after that.")
