@@ -22,7 +22,7 @@ from agent import llm
 from agent.run import run_agent
 from food import calendar_file, expiry, recalls
 from storage import pantry as pantry_store
-from web import budget, plan, sample
+from web import budget, fridge_view, plan, sample
 
 MAX_UPLOAD_MB = 10
 MAX_PREVIEW_DAYS = 60
@@ -197,6 +197,16 @@ def show_summary(now: date) -> None:
                         "foods that keep indefinitely, and foods not in USDA data.")
 
 
+def show_fridge(now: date) -> None:
+    """Every planned food as a tile on its shelf (a picture of the table below it)."""
+    st.markdown("#### Your fridge, at a glance")
+    soon_only = st.toggle("Show only what to eat soon", key="fridge_soon_only",
+                          help="Foods that are red, orange or past their date.")
+    st.html(fridge_view.fridge_html(st.session_state.rows, now, soon_only))
+    st.caption("Hover over a tile for its USDA entry. Fix a name or a storage place in the "
+               "table below and the tiles move.")
+
+
 def show_agent_steps(result) -> None:
     steps = plan.agent_steps(result)
     tokens = sum(result.usage.get(key, 0) for key in ("input_tokens", "output_tokens"))
@@ -306,6 +316,7 @@ def show_plan(result) -> None:
     show_agent_steps(result)
     if st.session_state.rows:
         show_summary(now)
+        show_fridge(now)
         show_table(now)
         show_morning_check(now)
     skipped = plan.skipped_lines(result)
